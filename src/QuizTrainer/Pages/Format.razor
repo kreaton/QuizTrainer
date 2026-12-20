@@ -1,4 +1,5 @@
 @page "/format"
+@inject NavigationManager Nav
 
 <PageTitle>File format · Quiz Trainer</PageTitle>
 
@@ -19,6 +20,11 @@
         Zip the <em>contents</em> or the folder itself, both work. On Windows: right-click the folder, <em>Send to → Compressed (zipped) folder</em>,
         or run <code>Compress-Archive -Path my-set\* -DestinationPath my-set.zip</code> in PowerShell.
         Image paths are written relative to <code>quiz.json</code>. Supported pictures: png, jpg, gif, webp, svg, bmp, avif.
+    </p>
+    <p>
+        To share a set, put the zip on the web and add its address to this app's address:
+        <code>@(Nav.BaseUri)?zip=https://example.com/my-set.zip</code>.
+        The site must allow other pages to read its files (CORS). GitHub Pages and public GitHub repositories do.
     </p>
 </section>
 

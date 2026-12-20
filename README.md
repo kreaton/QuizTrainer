@@ -14,7 +14,7 @@
 
 ▶️ **Try it:** <https://kreaton.github.io/QuizTrainer/>
 
-It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with no server or backend. You write a question set as a folder with a `quiz.json` and optional pictures, zip it, and drop the zip on the web page. The file is read by your browser only and is never uploaded.
+It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with no server or backend. You write a question set as a folder with a `quiz.json` and optional pictures, zip it, and drop the zip on the web page. You can also load a zip from a web address. The file is read by your browser only and is never uploaded.
 
 ## What's in it
 
@@ -25,13 +25,14 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 - A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
 - An **optional timer that lives in the question set file**: per question or for the whole session.
 
-Three sample sets are built in:
+Four sample sets are built in:
 
 | Set | Questions | Shows off |
 |---|---|---|
 | GoF design patterns | 28 | Diagrams, code snippets, several correct answers, a timer per question |
 | The Lord of the Rings | 25 | One countdown for the whole session |
 | Danske dagsommerfugle | 99 | Photos on both the question and the answer: name the butterfly (names and descriptions in Danish). Photos and texts are from [lepidoptera.dk](https://www.lepidoptera.dk/) and are not covered by this project's licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Danske træer og buske | 127 | Photos of whole trees, bark, leaves and fruits: name the tree or shrub (in Danish). The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 The first two are also in [`samples/`](samples) as plain folders, so you can copy them as a starting point.
 
@@ -52,6 +53,21 @@ The first two are also in [`samples/`](samples) as plain folders, so you can cop
 3. Open the app and drop the zip on the drop zone (or click it to choose the file).
 
 A bare `quiz.json` also works if you have no pictures.
+
+### Load a set from a web address
+
+Put the zip somewhere on the web, then either paste its address into the field on the start page, or add it to the app's own address as `?zip=` so the set is loaded as soon as the app opens:
+
+```
+https://kreaton.github.io/QuizTrainer/?zip=https://raw.githubusercontent.com/kreaton/QuizTrainer/main/src/QuizTrainer/wwwroot/samples/lotr.zip
+```
+
+After loading, the start page shows a "link that opens this set" that you can share.
+
+* The browser fetches the file directly, so the site it is on must allow other pages to read its files (CORS). GitHub Pages and files in a public GitHub repository do (ordinary `github.com/…/blob/…` and `/raw/…` links work too); GitHub *release* downloads and many file-sharing sites do not.
+* If the zip's address contains `&`, `#` or `%`, it must be URL-encoded in `?zip=`. The link on the start page already is.
+* A path without a host is relative to the app: `?zip=samples/lotr.zip`.
+
 If the file has a problem the app lists exactly what to fix (for example
 *Question 7 ("Which pattern ensures a class has only one…"): answer "Singelton" does not match any choice*).
 
@@ -121,7 +137,7 @@ Rules worth knowing:
 
 ### Limits
 
-Zip upload up to 60 MB; `quiz.json` up to 5 MB; each picture up to 10 MB; up to 5000 files and 5000 questions.
+Zip file or download up to 60 MB; `quiz.json` up to 5 MB; each picture up to 10 MB; up to 5000 files and 5000 questions.
 Pictures must be inside the zip (external URLs are ignored on purpose).
 
 ## Project layout
@@ -132,6 +148,7 @@ src/QuizTrainer/
   Models/                  JSON shapes (QuizSetDto) and the validated runtime model (QuizSet)
   Services/
     QuizSetLoader.cs       zip/json -> QuizSet, validation, images -> data URIs
+    QuizUrl.cs             ?zip= parameter and downloading a set from a web address
     QuizSession.cs         shuffling, grading, outcomes, summary (no UI, no clock)
     AppState.cs            the loaded set and current session
   Pages/                   Home (load + options), Play, Results, Format
@@ -151,7 +168,7 @@ tools/
   make-banner.ps1          Takes the README banner (images/banner.png) from the running app
 ```
 
-To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly set is kept only as its zip, `src/QuizTrainer/wwwroot/samples/danske-dagsommerfugle.zip`.
+To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly and tree sets are kept only as zips in `src/QuizTrainer/wwwroot/samples/`.
 
 ## Running locally
 
@@ -173,7 +190,7 @@ dotnet run --project tests/QuizTrainer.Tests
 
 The test runner compiles the app's models, services and Razor pages and drives them with a small in-memory
 Blazor renderer (no browser needed, no NuGet packages needed). It checks the loader (zip layouts, encodings,
-validation messages, limits), the session engine (shuffling, grading, retry, timers) and the Home, Play and
+validation messages, limits), loading from a web address, the session engine (shuffling, grading, retry, timers) and the Home, Play and
 Results pages including all timer modes. `dotnet run --project tests/QuizTrainer.Tests -- snap` additionally writes static HTML renderings of the
 pages (using `app.css`) into your temp folder, handy for a quick look at the styling. The exit code is 0 when every check passed.
 
@@ -198,7 +215,7 @@ See [CHANGELOG.md](https://github.com/kreaton/QuizTrainer/blob/changelog/CHANGEL
 
 ## License & Authorship
 
-This project is distributed under the terms of the [MIT License](LICENSE), except the photos and texts in the butterfly sample set, which belong to their authors (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+This project is distributed under the terms of the [MIT License](LICENSE), except the photos and texts in the butterfly sample set and the photos in the tree sample set, which belong to their authors (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 **AI authorship note:** Most of the source code in this repository was generated with AI coding agents (Claude Code), under my direction and review. Purely AI-generated material may not be eligible for copyright protection in some jurisdictions. To the extent any part of this project is protected by copyright, it is licensed under the MIT License, and the license's warranty and liability disclaimers apply to the project as a whole.
 

@@ -98,6 +98,10 @@ public static class Harness
         Check(l.Questions.Count(q => q.ImageUrl is not null) == 1, "lotr route image");
         Check(lotr.Warnings.Count == 0, "lotr warnings: " + string.Join("; ", lotr.Warnings));
 
+        var trees = LoadSample("danske-traeer-og-buske.zip");
+        Check(trees.Success && trees.Warnings.Count == 0, "trees load: " + string.Join("; ", trees.Errors.Concat(trees.Warnings)));
+        Check(trees.Set!.Questions.Count == 127 && trees.Set.Questions.Count(q => q.ImageUrl is not null) == 117, "trees question and picture count");
+
         var fly = LoadSample("danske-dagsommerfugle.zip");
         Check(fly.Success, "butterflies load: " + string.Join("; ", fly.Errors));
         Check(fly.Set!.Questions.Count == 99, $"butterflies count {fly.Set!.Questions.Count}");
@@ -375,13 +379,15 @@ public static class Harness
     {
         Section("Components");
         await HomeTests();
+        await UrlTests();
         await PlayTests();
         await ResultsTests();
     }
 
-    static (TestRenderer r, AppState state, TestNav nav) Setup(Func<HttpClient>? http = null)
+    static (TestRenderer r, AppState state, TestNav nav) Setup(Func<HttpClient>? http = null, string page = "")
     {
         var nav = new TestNav();
+        if (page != "") nav.NavigateTo(page);
         var state = new AppState();
         var services = new ServiceCollection()
             .AddLogging()
@@ -446,6 +452,85 @@ public static class Harness
         Check(r4.Dom(id4).Text.Contains("1 warning while loading"), "warnings shown");
         Check(r4.Dom(id4).Find("button").Any(b => b.Text.StartsWith("Practice") && b.Attrs.ContainsKey("disabled")), "practice disabled when no choice questions");
         Check(state4.Options.Mode == StudyMode.Flashcards, "defaults to flash cards when nothing has choices");
+    }
+
+    static async Task UrlTests()
+    {
+        Section("Question sets from a web address");
+        const string app = "https://kreaton.github.io/QuizTrainer/";
+        void Parses(string text, string? expected, string from = app) =>
+            Check(QuizUrl.Parse(text, from)?.AbsoluteUri == expected, $"address {text} -> {QuizUrl.Parse(text, from)?.AbsoluteUri ?? "(none)"}");
+        Parses(" https://a.example/x/my set.zip ", "https://a.example/x/my%20set.zip");
+        Parses("a.example/x.zip", "https://a.example/x.zip");
+        Parses("samples/lotr.zip", app + "samples/lotr.zip");
+        Parses("http://a.example/x.zip", "https://a.example/x.zip");
+        Parses("http://localhost:81/x.zip", "http://localhost:81/x.zip");
+        Parses("http://a.example/x.zip", "http://a.example/x.zip", "http://localhost:5203/");
+        Parses("https://github.com/o/r/blob/main/d/x.zip", "https://raw.githubusercontent.com/o/r/main/d/x.zip");
+        Parses("https://github.com/o/r/raw/main/x.zip", "https://raw.githubusercontent.com/o/r/main/x.zip");
+        Parses("https://github.com/o/r/releases/download/v1/x.zip", "https://github.com/o/r/releases/download/v1/x.zip");
+        Parses("", null);
+        Parses("file:///c:/x.zip", null);
+        Parses("javascript:alert(1)", null);
+        Parses("data:application/zip;base64,AAAA", null);
+
+        Check(QuizUrl.FromPage(app) is null && QuizUrl.FromPage(app + "?zip=") is null && QuizUrl.FromPage(app + "?x=1") is null, "no zip parameter");
+        Check(QuizUrl.FromPage(app + "?x=1&ZIP=https%3A%2F%2Fa.example%2Fx.zip%3Fa%3D1%26b%3D2") == "https://a.example/x.zip?a=1&b=2", "encoded zip parameter");
+        Check(QuizUrl.FromPage(app + "?zip=https://a.example/a+b.zip") == "https://a.example/a+b.zip", "plain zip parameter");
+        var odd = new Uri("https://a.example/a%20b.zip?t=1&u=2#x");
+        Check(QuizUrl.FromPage(QuizUrl.PageLink(app, odd)) == odd.AbsoluteUri, "page link round trip");
+
+        // opened with ?zip=
+        var asked = new List<string>();
+        HttpClient Serve(Func<HttpResponseMessage> answer) => new(new FuncHandler(q => { asked.Add(q.RequestUri!.AbsoluteUri); return answer(); })) { BaseAddress = new Uri("http://localhost/") };
+        HttpResponseMessage Ok(byte[] b, string type = "application/zip")
+        {
+            var c = new ByteArrayContent(b);
+            c.Headers.ContentType = new(type);
+            return new(System.Net.HttpStatusCode.OK) { Content = c };
+        }
+        var lotr = File.ReadAllBytes($"{Samples}/lotr.zip");
+        var (r, state, nav) = Setup(() => Serve(() => Ok(lotr)), "?zip=https%3A%2F%2Fa.example%2Flotr.zip");
+        var id = await r.RenderAsync<Home>();
+        Check(asked.SequenceEqual(["https://a.example/lotr.zip"]) && state.Set?.Questions.Count == 25, "?zip= loads the set at start");
+        Check(r.Dom(id).Text.Contains("Loaded from a.example") && r.Dom(id).Find("a").Any(a => a.Attrs.GetValueOrDefault("href") == "http://localhost/?zip=https%3A%2F%2Fa.example%2Flotr.zip"), "shows the source and a direct link");
+        var (kept, options) = (state.Set, state.Options);
+        var id2 = await r.RenderAsync<Home>();
+        Check(asked.Count == 1 && ReferenceEquals(kept, state.Set) && ReferenceEquals(options, state.Options), "returning to the page does not download again");
+
+        // typed address
+        var (r2, state2, _) = Setup();
+        id2 = await r2.RenderAsync<Home>();
+        async Task Submit(string text)
+        {
+            await r2.Change(id2, n => n.Attrs.GetValueOrDefault("id") == "zip-url", text);
+            await r2.Submit(id2);
+        }
+        await r2.Submit(id2);
+        Check(r2.Dom(id2).Text.Contains("Type the web address"), "empty address is explained");
+        await Submit("ftp://a.example/x.zip");
+        Check(r2.Dom(id2).Text.Contains("is not a web address"), "unusable address is explained");
+        await Submit("samples/lotr.zip");
+        Check(state2.Set?.Questions.Count == 25 && !r2.Dom(id2).Text.Contains("could not be loaded"), "typed address loads the set");
+        await r2.Click(id2, b => b.Text == "GoF design patterns");
+        Check(state2.SourceUrl is null && !r2.Dom(id2).Text.Contains("Loaded from"), "a sample clears the source address");
+
+        // failures
+        async Task Fails(Func<HttpResponseMessage> answer, string expected)
+        {
+            var (f, s, _) = Setup(() => Serve(answer), "?zip=https://a.example/x.zip");
+            var fid = await f.RenderAsync<Home>();
+            Check(s.Set is null && f.Errors.Count == 0 && f.Dom(fid).Text.Contains(expected), "download failure says: " + expected);
+        }
+        await Fails(() => new(System.Net.HttpStatusCode.NotFound), "404 (file not found)");
+        await Fails(() => throw new HttpRequestException("Failed to fetch"), "CORS");
+        await Fails(() => throw new TaskCanceledException(), "No answer from a.example");
+        await Fails(() => Ok(U("<html>"), "text/html"), "leads to a web page");
+        await Fails(() => { var m = Ok([]); m.Content.Headers.ContentLength = 61L << 20; return m; }, "larger than 60 MB");
+        var tooLong = false;
+        using (var http = Serve(() => { var m = Ok(new byte[3 << 20]); m.Content.Headers.ContentLength = null; return m; }))
+            try { await QuizUrl.DownloadAsync(http, new Uri("https://a.example/x.zip"), 2 << 20); } catch (IOException) { tooLong = true; }
+        Check(tooLong, "size limit also holds without a Content-Length");
     }
 
     static Question[] SimpleQs() =>
@@ -812,6 +897,8 @@ public static class Harness
             var node = Dom(componentId).All().FirstOrDefault(pick) ?? throw new InvalidOperationException("No element matched.");
             await ChangeNode(node, value);
         }
+
+        public Task Submit(int componentId) => Fire(Dom(componentId).Find("form").First(), "onsubmit", EventArgs.Empty);
 
         public Task ChangeNode(Node node, object value) => Fire(node, "onchange", new ChangeEventArgs { Value = value });
 

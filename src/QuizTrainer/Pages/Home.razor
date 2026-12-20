@@ -22,16 +22,25 @@
         <span class="dz-sub">quiz.json plus an optional images folder. A bare .json file works too (without pictures).</span>
     </label>
 
+    <form class="url-load" @onsubmit="LoadTypedUrlAsync">
+        <label class="label" for="zip-url">Or load it from a web address</label>
+        <input id="zip-url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="https://example.com/my-set.zip" @bind="_url" />
+        <button type="submit" class="btn" disabled="@_busy">Load</button>
+    </form>
+
     <div class="samples">
         <span class="muted">Or try a sample:</span>
         <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("gof-patterns.zip")'>GoF design patterns</button>
         <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("lotr.zip")'>The Lord of the Rings</button>
         <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-dagsommerfugle.zip")'>Danske dagsommerfugle</button>
+        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-traeer-og-buske.zip")'>Danske træer og buske</button>
         <span class="muted small">
             (download:
             <a href="samples/gof-patterns.zip" download>GoF</a>,
             <a href="samples/lotr.zip" download>LOTR</a>,
-            <a href="samples/danske-dagsommerfugle.zip" download>Dagsommerfugle, 9 MB</a>)
+            <a href="samples/danske-dagsommerfugle.zip" download>Dagsommerfugle, 9 MB</a>,
+            <a href="samples/danske-traeer-og-buske.zip" download>Træer og buske, 12 MB</a>)
         </span>
     </div>
 
@@ -69,6 +78,13 @@
                 @if (set.Timer is { } timer)
                 {
                     <div class="small timer-note">⏱ This set has a timer: @TimerText(timer)</div>
+                }
+                @if (State.SourceUrl is { } source)
+                {
+                    <div class="muted small">
+                        Loaded from @source.Host ·
+                        <a href="@QuizUrl.PageLink(Nav.BaseUri, source)">link that opens this set</a>
+                    </div>
                 }
             </div>
         </div>
@@ -164,9 +180,33 @@
 
     private bool _busy;
     private int _inputKey;
+    private string? _url;
     private List<string> _errors = [];
 
     private SessionOptions Opt => State.Options;
+
+    /// <summary>Opened as <c>?zip=address</c>: load that set right away.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        if (QuizUrl.FromPage(Nav.Uri) is not { } zip) return;
+
+        // Coming back from a session keeps the set and the chosen options.
+        if (State.SourceUrl is { } loaded && loaded == QuizUrl.Parse(zip, Nav.BaseUri)) return;
+
+        _url = zip;
+        await LoadTypedUrlAsync();
+    }
+
+    private async Task LoadTypedUrlAsync()
+    {
+        if (_busy) return;
+        if (QuizUrl.Parse(_url, Nav.BaseUri) is not { } uri)
+        {
+            _errors = [string.IsNullOrWhiteSpace(_url) ? "Type the web address of a .zip file first." : $"\"{_url}\" is not a web address."];
+            return;
+        }
+        await LoadAsync(QuizUrl.FileName(uri), () => QuizUrl.DownloadAsync(Http, uri, MaxUploadBytes), uri);
+    }
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
@@ -183,7 +223,7 @@
     private Task LoadSampleAsync(string fileName) =>
         LoadAsync(fileName, () => Http.GetByteArrayAsync($"samples/{fileName}"));
 
-    private async Task LoadAsync(string name, Func<Task<byte[]>> read)
+    private async Task LoadAsync(string name, Func<Task<byte[]>> read, Uri? source = null)
     {
         _busy = true;
         _errors = [];
@@ -195,7 +235,7 @@
             var bytes = await read();
             var result = QuizSetLoader.Load(bytes, name);
             if (result.Success)
-                State.SetLoaded(result.Set!, name);
+                State.SetLoaded(result.Set!, name, source);
             else
                 _errors = [.. result.Errors];
         }
