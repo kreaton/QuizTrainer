@@ -1,0 +1,415 @@
+@page "/play"
+@using System.Diagnostics
+@implements IDisposable
+@inject AppState State
+@inject NavigationManager Nav
+
+<PageTitle>@(_s?.Set.Title ?? "Quiz") · Quiz Trainer</PageTitle>
+
+@if (_s is not null)
+{
+    var item = _s.Current;
+    var q = item.Question;
+    var total = _s.Items.Count;
+    var isLast = _s.Index + 1 >= total;
+    var feedback = item.IsAnswered && _s.Mode == StudyMode.Practice;
+    var qLimit = _s.QuestionTimeLimit(item);
+    var totalLimit = _s.TotalTimeLimit;
+
+    <div class="play">
+        <div class="play-top">
+            <div class="muted">
+                Question <strong>@(_s.Index + 1)</strong> of @total · @ModeLabel
+            </div>
+            @if (_s.Mode != StudyMode.Quiz)
+            {
+                <div class="tally" aria-live="polite">
+                    <span class="good-text">✔ @Count(Outcome.Correct)</span>
+                    <span class="bad-text">✘ @(Count(Outcome.Wrong) + Count(Outcome.TimedOut))</span>
+                </div>
+            }
+            <button type="button" class="btn ghost" @onclick="Quit">End session</button>
+        </div>
+
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@_s.Index">
+            <div style="width:@FormatTime.Pct(100.0 * _s.Index / total)%"></div>
+        </div>
+
+        @if (totalLimit is { } tl)
+        {
+            var left = Math.Max(0, tl - _clock.Elapsed.TotalSeconds);
+            <div class="timer total @(left <= 30 ? "low" : "")" aria-label="Time left in session">
+                ⏱ Session time left: <strong>@FormatTime.Clock(left)</strong>
+            </div>
+        }
+        @if (qLimit is { } ql)
+        {
+            var left = item.IsAnswered || _revealed ? Math.Max(0, ql - _frozenSpent.TotalSeconds) : Math.Max(0, ql - Elapsed.TotalSeconds);
+            var frozen = item.IsAnswered || _revealed;
+            <div class="timer @(left <= Math.Min(10, ql * 0.25) && !frozen ? "low" : "") @(frozen ? "frozen" : "")" aria-label="Time left for this question">
+                <span>⏱ @((int)Math.Ceiling(left)) s</span>
+                <div class="timer-track"><div class="timer-fill" style="width:@FormatTime.Pct(100.0 * left / ql)%"></div></div>
+            </div>
+        }
+
+        <article class="card">
+            <span class="tag">@q.Category</span>
+            <h1 class="q-text">@q.Text</h1>
+            <QuestionMedia Code="@q.Code" Image="@q.ImageUrl" Alt="Picture for the question" />
+
+            @if (_s.Mode == StudyMode.Flashcards)
+            {
+                @if (!_revealed && !item.IsAnswered)
+                {
+                    <div class="actions">
+                        <button type="button" class="btn primary big" @onclick="Reveal">Show answer</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="answer-panel">
+                        @if (item.Outcome == Outcome.TimedOut)
+                        {
+                            <div class="verdict timeout">⏱ Time's up</div>
+                        }
+                        <div class="answer-label">Answer</div>
+                        <div class="answer-text">@q.AnswerText</div>
+                        @if (q.AnswerImageUrl is not null)
+                        {
+                            <img class="media" src="@q.AnswerImageUrl" alt="Picture for the answer" />
+                        }
+                        @if (q.Explanation is not null)
+                        {
+                            <p class="explanation">@q.Explanation</p>
+                        }
+                    </div>
+
+                    @if (item.IsAnswered)
+                    {
+                        <div class="actions">
+                            <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? "Finish" : "Next")</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="actions grade">
+                            <button type="button" class="btn bad big" @onclick="() => Grade(false)">✘ Missed it</button>
+                            <button type="button" class="btn good big" @onclick="() => Grade(true)">✔ Got it</button>
+                        </div>
+                    }
+                }
+            }
+            else
+            {
+                @if (q.IsMultiAnswer && !item.IsAnswered)
+                {
+                    <p class="hint">Select all that apply.</p>
+                }
+
+                <ul class="choices">
+                    @for (var pos = 0; pos < item.Order.Count; pos++)
+                    {
+                        var idx = item.Order[pos];
+                        var c = q.Choices[idx];
+                        var picked = feedback ? item.Selected.Contains(idx) : _picked.Contains(idx);
+                        <li>
+                            <button type="button" class="choice @ChoiceClass(item, idx, feedback)"
+                                    disabled="@item.IsAnswered"
+                                    aria-pressed="@(picked ? "true" : "false")"
+                                    @onclick="() => ChoiceClicked(idx)">
+                                <span class="letter">@((char)('A' + pos))</span>
+                                <span class="choice-body">
+                                    @if (c.Text is not null)
+                                    {
+                                        <span class="choice-text">@c.Text</span>
+                                    }
+                                    @if (c.ImageUrl is not null)
+                                    {
+                                        <img class="choice-img" src="@c.ImageUrl" alt="@($"Picture for choice {(char)('A' + pos)}")" />
+                                    }
+                                </span>
+                                @if (feedback && c.IsCorrect)
+                                {
+                                    <span class="mark" aria-label="Correct answer">✔</span>
+                                }
+                                else if (feedback && picked)
+                                {
+                                    <span class="mark" aria-label="Your wrong answer">✘</span>
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
+
+                @if (feedback)
+                {
+                    <div class="feedback @VerdictClass(item)">
+                        <div class="verdict">@Verdict(item)</div>
+                        @if (item.Outcome != Outcome.Correct)
+                        {
+                            <div>Correct answer: <span class="answer-text">@q.AnswerText</span></div>
+                        }
+                        @if (q.AnswerImageUrl is not null)
+                        {
+                            <img class="media" src="@q.AnswerImageUrl" alt="Picture for the answer" />
+                        }
+                        @if (q.Explanation is not null)
+                        {
+                            <p class="explanation">@q.Explanation</p>
+                        }
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? "Finish" : "Next")</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="actions">
+                        @if (_s.Mode == StudyMode.Quiz)
+                        {
+                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">@(isLast ? "Finish" : "Next")</button>
+                        }
+                        else if (q.IsMultiAnswer)
+                        {
+                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">Check answer</button>
+                        }
+                        <button type="button" class="btn" @onclick="SkipQuestion">Skip</button>
+                    </div>
+                }
+            }
+        </article>
+    </div>
+}
+
+@code {
+    private QuizSession? _s;
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private TimeSpan _questionStart;
+    private TimeSpan _frozenSpent;
+    private readonly HashSet<int> _picked = [];
+    private bool _revealed;
+    private bool _leaving;
+    private CancellationTokenSource? _cts;
+    private long _lastKey = long.MinValue;
+
+    private TimeSpan Elapsed => _clock.Elapsed - _questionStart;
+
+    private string ModeLabel => _s?.Mode switch
+    {
+        StudyMode.Flashcards => "Flash cards",
+        StudyMode.Practice => "Practice",
+        _ => "Quiz",
+    };
+
+    protected override void OnInitialized()
+    {
+        _s = State.Session;
+        if (_s is null)
+        {
+            Nav.NavigateTo("", replace: true);
+            return;
+        }
+        if (_s.IsFinished)
+        {
+            _s = null;
+            Nav.NavigateTo("results", replace: true);
+            return;
+        }
+
+        BeginQuestion();
+        if (_s.ActiveTimer is not null)
+        {
+            _cts = new CancellationTokenSource();
+            _ = TickLoopAsync(_cts.Token);
+        }
+    }
+
+    private int Count(Outcome o) => _s!.Items.Count(i => i.Outcome == o);
+
+    private void BeginQuestion()
+    {
+        _questionStart = _clock.Elapsed;
+        _frozenSpent = TimeSpan.Zero;
+        _picked.Clear();
+        _revealed = false;
+    }
+
+    // ------------------------------------------------------------ actions
+
+    private void Reveal()
+    {
+        if (_revealed || _s!.Current.IsAnswered) return;
+        _frozenSpent = Elapsed; // the question clock stops while you grade yourself
+        _revealed = true;
+    }
+
+    private void Grade(bool knewIt)
+    {
+        if (_s!.Current.IsAnswered) return;
+        _s.AnswerFlashcard(knewIt, _frozenSpent);
+        Advance();
+    }
+
+    private void ChoiceClicked(int idx)
+    {
+        var item = _s!.Current;
+        if (item.IsAnswered) return;
+
+        if (item.Question.IsMultiAnswer)
+        {
+            if (!_picked.Remove(idx)) _picked.Add(idx);
+        }
+        else if (_s.Mode == StudyMode.Practice)
+        {
+            _picked.Clear();
+            _picked.Add(idx);
+            Submit();
+        }
+        else
+        {
+            _picked.Clear();
+            _picked.Add(idx);
+        }
+    }
+
+    private void Submit()
+    {
+        var item = _s!.Current;
+        if (item.IsAnswered || _picked.Count == 0) return;
+
+        _frozenSpent = Elapsed;
+        _s.AnswerChoices(_picked, _frozenSpent);
+        if (_s.Mode == StudyMode.Quiz) Advance();
+    }
+
+    private void SkipQuestion()
+    {
+        if (_s!.Current.IsAnswered) return;
+        _frozenSpent = Elapsed;
+        _s.Skip(_frozenSpent);
+        if (_s.Mode != StudyMode.Practice) Advance();
+    }
+
+    private void Advance()
+    {
+        if (_s is null || _leaving) return;
+        if (_s.Next())
+            BeginQuestion();
+        else
+            GoToResults();
+    }
+
+    private void Quit()
+    {
+        if (_s is null) return;
+        _s.Finish(timeRanOut: false);
+        GoToResults();
+    }
+
+    private void GoToResults()
+    {
+        _leaving = true;
+        _cts?.Cancel();
+        Nav.NavigateTo("results", replace: true);
+    }
+
+    // -------------------------------------------------------------- timer
+
+    private async Task TickLoopAsync(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(200, token);
+                await InvokeAsync(OnTick);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // component disposed or session ended
+        }
+    }
+
+    private void OnTick()
+    {
+        if (_s is null || _leaving || _s.IsFinished) return;
+
+        // Whole-session timer.
+        if (_s.TotalTimeLimit is { } totalLimit && _clock.Elapsed.TotalSeconds >= totalLimit)
+        {
+            ResolveCurrentAtTimeout();
+            _s.Finish(timeRanOut: true);
+            GoToResults();
+            return;
+        }
+
+        // Per-question timer: stops once the card is flipped or the question is answered.
+        var item = _s.Current;
+        if (_s.QuestionTimeLimit(item) is { } limit && !item.IsAnswered && !_revealed
+            && Elapsed.TotalSeconds >= limit)
+        {
+            ResolveCurrentAtTimeout();
+            _revealed = true;
+            if (_s.Mode == StudyMode.Quiz) Advance();
+        }
+
+        // Re-render only when a displayed number changes.
+        var key = (long)Math.Ceiling(Elapsed.TotalSeconds) * 1_000_000 + (long)Math.Ceiling(_clock.Elapsed.TotalSeconds);
+        if (key != _lastKey)
+        {
+            _lastKey = key;
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Time ran out. A selection that was already made still counts; otherwise the question is TimedOut.</summary>
+    private void ResolveCurrentAtTimeout()
+    {
+        var item = _s!.Current;
+        if (item.IsAnswered) return;
+
+        _frozenSpent = Elapsed;
+        if (_s.Mode != StudyMode.Flashcards && _picked.Count > 0)
+            _s.AnswerChoices(_picked, _frozenSpent);
+        else
+            _s.TimeOut(_frozenSpent);
+    }
+
+    // --------------------------------------------------------- presentation
+
+    private string ChoiceClass(SessionItem item, int idx, bool feedback)
+    {
+        var correct = item.Question.Choices[idx].IsCorrect;
+        if (feedback)
+        {
+            var picked = item.Selected.Contains(idx);
+            if (correct && picked) return "correct";
+            if (correct) return "correct missed";
+            return picked ? "wrong" : "dim";
+        }
+        return _picked.Contains(idx) ? "picked" : "";
+    }
+
+    private static string VerdictClass(SessionItem item) => item.Outcome switch
+    {
+        Outcome.Correct => "ok",
+        Outcome.TimedOut => "timeout",
+        Outcome.Skipped => "skip",
+        _ => "no",
+    };
+
+    private static string Verdict(SessionItem item) => item.Outcome switch
+    {
+        Outcome.Correct => "Correct!",
+        Outcome.TimedOut => "⏱ Time's up",
+        Outcome.Skipped => "Skipped",
+        _ => "Not quite",
+    };
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

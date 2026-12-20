@@ -1,0 +1,322 @@
+{
+  "title": "The Lord of the Rings",
+  "description": "Characters, places, objects and lore from Tolkien's books. Timed: one countdown for the whole session.",
+  "author": "Sample set",
+  "version": "1.0",
+  "timer": {
+    "mode": "total",
+    "seconds": 900
+  },
+  "settings": {
+    "shuffleQuestions": true,
+    "shuffleChoices": true,
+    "passPercent": 70
+  },
+  "questions": [
+    {
+      "question": "Who inherited the One Ring from Bilbo Baggins?",
+      "choices": [
+        "Frodo Baggins",
+        "Samwise Gamgee",
+        "Peregrin Took",
+        "Gandalf"
+      ],
+      "answer": "Frodo Baggins",
+      "category": "Characters",
+      "explanation": "Bilbo adopted his young cousin Frodo as his heir and left him Bag End and the Ring."
+    },
+    {
+      "question": "What is the name of Bilbo's home in Hobbiton?",
+      "choices": [
+        "Bag End",
+        "Crickhollow",
+        "Brandy Hall",
+        "Buckland"
+      ],
+      "answer": "Bag End",
+      "category": "Places",
+      "explanation": "Bag End is a hobbit-hole in the Hill above Hobbiton, at the end of Bagshot Row."
+    },
+    {
+      "question": "In which mountain was the One Ring forged, and where was it finally destroyed?",
+      "choices": [
+        "Mount Doom (Orodruin)",
+        "Caradhras",
+        "Erebor",
+        "Amon Hen"
+      ],
+      "answer": "Mount Doom (Orodruin)",
+      "category": "Places",
+      "explanation": "Sauron forged the Ring in the fires of Orodruin in Mordor, and only those fires could unmake it."
+    },
+    {
+      "question": "How many Rings of Power were given to mortal Men?",
+      "choices": [
+        "Three",
+        "Seven",
+        "Nine",
+        "Twenty"
+      ],
+      "answer": "Nine",
+      "category": "Objects",
+      "fixedOrder": true,
+      "explanation": "Three for the Elves, seven for the Dwarf-lords, nine for mortal Men, and one for Sauron: the Ruling Ring."
+    },
+    {
+      "question": "Which of these is Gandalf's Elvish name in Middle-earth?",
+      "choices": [
+        "Mithrandir",
+        "Curunír",
+        "Aiwendil",
+        "Gwaihir"
+      ],
+      "answer": "Mithrandir",
+      "category": "Characters",
+      "explanation": "Mithrandir means \"Grey Pilgrim\". Curunír is Saruman, Aiwendil is Radagast, and Gwaihir is the Lord of the Eagles."
+    },
+    {
+      "question": "How many members does the Fellowship of the Ring have?",
+      "choices": [
+        "Seven",
+        "Eight",
+        "Nine",
+        "Ten"
+      ],
+      "answer": "Nine",
+      "category": "Lore and history",
+      "fixedOrder": true,
+      "explanation": "Nine Walkers were chosen to set against the Nine Riders: four hobbits, two Men, an Elf, a Dwarf and a wizard."
+    },
+    {
+      "question": "Which of these were members of the Fellowship of the Ring? (select all that apply)",
+      "choices": [
+        {
+          "text": "Boromir",
+          "correct": true
+        },
+        {
+          "text": "Gimli",
+          "correct": true
+        },
+        {
+          "text": "Legolas",
+          "correct": true
+        },
+        {
+          "text": "Faramir"
+        },
+        {
+          "text": "Éomer"
+        }
+      ],
+      "category": "Characters",
+      "explanation": "Faramir is Boromir's brother, and Éomer is a Rider of Rohan; neither joined the Fellowship."
+    },
+    {
+      "question": "Which creature owned the Ring before Bilbo found it in the Misty Mountains?",
+      "choices": [
+        "Gollum",
+        "Smaug",
+        "Shelob",
+        "Radagast"
+      ],
+      "answer": "Gollum",
+      "category": "Characters",
+      "explanation": "Gollum (born Sméagol) held the Ring for nearly 500 years before losing it to Bilbo."
+    },
+    {
+      "question": "Beneath which mountain range did Bilbo find the Ring?",
+      "choices": [
+        "The Misty Mountains",
+        "The White Mountains",
+        "The Blue Mountains",
+        "The Mountains of Shadow"
+      ],
+      "answer": "The Misty Mountains",
+      "category": "Places",
+      "explanation": "He found it in a tunnel in Gollum's cave under the Misty Mountains, as told in The Hobbit."
+    },
+    {
+      "question": "Through which ancient Dwarf-city did the Fellowship pass after failing to cross Caradhras?",
+      "choices": [
+        "Moria",
+        "Erebor",
+        "Nogrod",
+        "Belegost"
+      ],
+      "answer": "Moria",
+      "category": "Places",
+      "explanation": "Moria, also called Khazad-dûm, had been abandoned by the Dwarves after the awakening of a Balrog."
+    },
+    {
+      "question": "Which fell creature did Gandalf fight on the Bridge of Khazad-dûm?",
+      "choices": [
+        "A Balrog",
+        "A Warg",
+        "A cave-troll",
+        "An Ent"
+      ],
+      "answer": "A Balrog",
+      "category": "Characters",
+      "explanation": "A Balrog is a Maia corrupted by Morgoth, a demon of shadow and flame."
+    },
+    {
+      "question": "What is the name of the sword that was reforged from the shards of Narsil?",
+      "choices": [
+        "Andúril",
+        "Glamdring",
+        "Orcrist",
+        "Sting"
+      ],
+      "answer": "Andúril",
+      "category": "Objects",
+      "explanation": "Andúril, the Flame of the West, was carried by Aragorn."
+    },
+    {
+      "question": "Which sword, passed from Bilbo to Frodo, glows blue when Orcs are near?",
+      "choices": [
+        "Sting",
+        "Orcrist",
+        "Glamdring",
+        "Herugrim"
+      ],
+      "answer": "Sting",
+      "category": "Objects",
+      "explanation": "Bilbo took Sting from the troll hoard in The Hobbit. Glamdring and Orcrist are other swords from that hoard; Herugrim belonged to King Théoden."
+    },
+    {
+      "question": "Who was the Steward of Gondor during the War of the Ring?",
+      "choices": [
+        "Denethor II",
+        "Boromir",
+        "Faramir",
+        "Théoden"
+      ],
+      "answer": "Denethor II",
+      "category": "Characters",
+      "explanation": "Denethor ruled in the king's absence; his sons were Boromir and Faramir."
+    },
+    {
+      "question": "What is the capital of Rohan, where the Golden Hall Meduseld stands?",
+      "choices": [
+        "Edoras",
+        "Minas Tirith",
+        "Dol Amroth",
+        "Isengard"
+      ],
+      "answer": "Edoras",
+      "category": "Places",
+      "explanation": "Edoras sits on a hill at the foot of the White Mountains. Minas Tirith is the capital of Gondor."
+    },
+    {
+      "question": "Which Ent is the oldest living in Fangorn Forest?",
+      "choices": [
+        "Treebeard",
+        "Quickbeam",
+        "Old Man Willow",
+        "Tom Bombadil"
+      ],
+      "answer": "Treebeard",
+      "category": "Characters",
+      "explanation": "Treebeard (Fangorn in Sindarin) is the eldest of the Ents. Old Man Willow is a malevolent tree, not an Ent."
+    },
+    {
+      "question": "What are the full names of Merry and Pippin?",
+      "answer": "Meriadoc Brandybuck (Merry)\nPeregrin Took (Pippin)",
+      "category": "Characters",
+      "explanation": "Merry came from Buckland, on the eastern edge of the Shire, and Pippin from the Tookland."
+    },
+    {
+      "question": "In which Age of Middle-earth does the War of the Ring take place?",
+      "choices": [
+        "The First Age",
+        "The Second Age",
+        "The Third Age",
+        "The Fourth Age"
+      ],
+      "answer": "The Third Age",
+      "category": "Lore and history",
+      "fixedOrder": true,
+      "explanation": "The Ring was taken from Sauron at the end of the Second Age, and he fell finally in the Third Age."
+    },
+    {
+      "question": "How was the One Ring finally destroyed?",
+      "choices": [
+        "Frodo threw it in of his own free will",
+        "Gollum, who had bitten it from Frodo's finger, fell into the fire with it",
+        "Samwise cast it into the lava",
+        "Gandalf melted it with the Ring of Fire"
+      ],
+      "answer": "Gollum, who had bitten it from Frodo's finger, fell into the fire with it",
+      "category": "Lore and history",
+      "explanation": "At the Cracks of Doom, Frodo claimed the Ring for himself. Gollum seized it, and his own fall destroyed it. The Quest succeeded through mercy shown earlier."
+    },
+    {
+      "question": "Which elven realm is ruled by Galadriel and Celeborn?",
+      "choices": [
+        "Lothlórien",
+        "Rivendell",
+        "Mirkwood",
+        "Gondolin"
+      ],
+      "answer": "Lothlórien",
+      "category": "Places",
+      "explanation": "Lothlórien is a golden forest of mallorn trees on the edge of Anduin."
+    },
+    {
+      "question": "Who is the Lord of Rivendell?",
+      "choices": [
+        "Elrond",
+        "Thranduil",
+        "Celeborn",
+        "Círdan"
+      ],
+      "answer": "Elrond",
+      "category": "Characters",
+      "explanation": "Elrond Half-elven founded Imladris (Rivendell) and held the Council in which the Fellowship was formed."
+    },
+    {
+      "question": "Which stop belongs at the question mark on the Fellowship's route?",
+      "choices": [
+        "Moria",
+        "Isengard",
+        "Minas Tirith",
+        "Helm's Deep"
+      ],
+      "answer": "Moria",
+      "category": "Places",
+      "image": "images/route.svg",
+      "explanation": "After Rivendell the Fellowship tried Caradhras, was turned back by snow, and went under the mountains through Moria before reaching Lothlórien."
+    },
+    {
+      "question": "In what year was The Fellowship of the Ring first published?",
+      "choices": [
+        "1937",
+        "1949",
+        "1954",
+        "1966"
+      ],
+      "answer": "1954",
+      "category": "Books",
+      "explanation": "It appeared in July 1954. The Two Towers followed later that year and The Return of the King in 1955."
+    },
+    {
+      "question": "In what year was The Hobbit first published?",
+      "answer": "1937",
+      "category": "Books",
+      "explanation": "The Hobbit came out in September 1937 and became the prequel that The Lord of the Rings grew out of."
+    },
+    {
+      "question": "Who is the author of The Lord of the Rings?",
+      "choices": [
+        "J. R. R. Tolkien",
+        "C. S. Lewis",
+        "Ursula K. Le Guin",
+        "George MacDonald"
+      ],
+      "answer": "J. R. R. Tolkien",
+      "category": "Books",
+      "explanation": "John Ronald Reuel Tolkien was a professor of Anglo-Saxon and later of English language and literature at Oxford."
+    }
+  ]
+}

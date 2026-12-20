@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "QuizTrainer",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/QuizTrainer", "--launch-profile", "http", "--no-launch-browser"],
+      "port": 5203
+    }
+  ]
+}

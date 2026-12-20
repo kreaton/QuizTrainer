@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The app's brand mark: a white Q on the accent blue (css/app.css, .brand-mark). -->
+  <rect width="1024" height="1024" fill="#3b5bdb"/>
+  <text x="512" y="708" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-weight="800" font-size="640" fill="#ffffff">Q</text>
+</svg>

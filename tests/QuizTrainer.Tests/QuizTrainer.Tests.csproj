@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    A dependency-free test harness (it needs no NuGet packages).
+    It compiles the app's own models, services and Razor pages against the ASP.NET Core
+    reference assemblies of the installed SDK and drives them with a minimal in-memory
+    Blazor renderer: no browser involved.   Run it with the dotnet run command from this folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>QuizTrainer</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StartupObject>QuizTrainer.Tests.Harness</StartupObject>
+    <NoWarn>$(NoWarn);BL0006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\QuizTrainer\BuildInfo.cs" Link="BuildInfo.cs" />
+    <Compile Include="..\..\src\QuizTrainer\Models\*.cs" Link="Models\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\QuizTrainer\Services\*.cs" Link="Services\%(Filename)%(Extension)" />
+    <RazorComponent Include="..\..\src\QuizTrainer\Pages\*.razor" Link="Pages\%(Filename)%(Extension)" />
+    <RazorComponent Include="..\..\src\QuizTrainer\Components\*.razor" Link="Components\%(Filename)%(Extension)" />
+    <RazorComponent Include="..\..\src\QuizTrainer\Layout\*.razor" Link="Layout\%(Filename)%(Extension)" />
+    <RazorComponent Include="..\..\src\QuizTrainer\App.razor" Link="App.razor" />
+    <RazorComponent Include="..\..\src\QuizTrainer\_Imports.razor" Link="_Imports.razor" />
+  </ItemGroup>
+
+</Project>

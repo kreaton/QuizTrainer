@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <header class="topbar">
+        <NavLink class="brand" href="" Match="NavLinkMatch.All">
+            <span class="brand-mark" aria-hidden="true">Q</span> Quiz Trainer
+        </NavLink>
+        <nav aria-label="Main">
+            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="format">File format</NavLink>
+        </nav>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+
+    <footer class="footer">
+        Runs entirely in your browser. Your question files are never uploaded anywhere.
+        <div class="build">Made with love 💛 <a href="https://github.com/kreaton" target="_blank" rel="noopener">(c) 2026 Per Hejndorf, Kreaton</a> – @BuildInfo.Display · <a href="https://github.com/kreaton/QuizTrainer">GitHub</a> · <a class="coffee" href="https://www.buymeacoffee.com/phejndorf" target="_blank" rel="noopener"><img src="bmc-logo.svg" alt="" />Buy me a coffee</a></div>
+    </footer>
+</div>

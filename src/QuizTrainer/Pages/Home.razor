@@ -1,0 +1,260 @@
+@page "/"
+@inject AppState State
+@inject NavigationManager Nav
+@inject HttpClient Http
+
+<PageTitle>Quiz Trainer</PageTitle>
+
+<h1>Quiz Trainer</h1>
+<p class="lead">
+    Load a question set and practise with flash cards, multiple choice or a quiz.
+    A set is a <code>.zip</code> holding a <code>quiz.json</code> and any pictures it uses.
+    <a href="format">See the file format</a>.
+</p>
+
+<section class="panel" aria-labelledby="load-h">
+    <h2 id="load-h">1. Load a question set</h2>
+
+    <label class="dropzone @(_busy ? "busy" : "")">
+        @* @key re-creates the input after every attempt so choosing the same file twice still fires. *@
+        <InputFile @key="_inputKey" OnChange="OnFileSelected" accept=".zip,.json,application/zip,application/json" />
+        <span class="dz-title">@(_busy ? "Reading…" : "Drop a .zip here, or click to choose a file")</span>
+        <span class="dz-sub">quiz.json plus an optional images folder. A bare .json file works too (without pictures).</span>
+    </label>
+
+    <div class="samples">
+        <span class="muted">Or try a sample:</span>
+        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("gof-patterns.zip")'>GoF design patterns</button>
+        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("lotr.zip")'>The Lord of the Rings</button>
+        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-dagsommerfugle.zip")'>Danske dagsommerfugle</button>
+        <span class="muted small">
+            (download:
+            <a href="samples/gof-patterns.zip" download>GoF</a>,
+            <a href="samples/lotr.zip" download>LOTR</a>,
+            <a href="samples/danske-dagsommerfugle.zip" download>Dagsommerfugle, 9 MB</a>)
+        </span>
+    </div>
+
+    @if (_errors.Count > 0)
+    {
+        <div class="alert error" role="alert">
+            <strong>This file could not be loaded.</strong>
+            <ul>
+                @foreach (var e in _errors)
+                {
+                    <li>@e</li>
+                }
+            </ul>
+        </div>
+    }
+</section>
+
+@if (State.Set is { } set)
+{
+    var eligible = QuizSession.CountEligible(set, Opt);
+    var categories = set.Categories;
+    var toPlay = Opt.QuestionCount is { } limit && limit < eligible ? limit : eligible;
+
+    <section class="panel" aria-labelledby="set-h">
+        <h2 id="set-h">2. Choose how to study</h2>
+
+        <div class="set-card">
+            <div>
+                <div class="set-title">@set.Title</div>
+                @if (set.Description is not null)
+                {
+                    <div class="muted">@set.Description</div>
+                }
+                <div class="muted small">@MetaLine(set)</div>
+                @if (set.Timer is { } timer)
+                {
+                    <div class="small timer-note">⏱ This set has a timer: @TimerText(timer)</div>
+                }
+            </div>
+        </div>
+
+        @if (State.LoadWarnings.Count > 0)
+        {
+            <details class="alert warn">
+                <summary>@State.LoadWarnings.Count warning@(State.LoadWarnings.Count == 1 ? "" : "s") while loading</summary>
+                <ul>
+                    @foreach (var w in State.LoadWarnings)
+                    {
+                        <li>@w</li>
+                    }
+                </ul>
+            </details>
+        }
+
+        <div class="field">
+            <div class="label" id="mode-label">Mode</div>
+            <div class="segmented" role="group" aria-labelledby="mode-label">
+                <button type="button" class="seg @(Opt.Mode == StudyMode.Flashcards ? "active" : "")"
+                        aria-pressed="@(Opt.Mode == StudyMode.Flashcards ? "true" : "false")"
+                        @onclick="() => SetMode(StudyMode.Flashcards)">
+                    <strong>Flash cards</strong><span>flip and grade yourself</span>
+                </button>
+                <button type="button" class="seg @(Opt.Mode == StudyMode.Practice ? "active" : "")"
+                        aria-pressed="@(Opt.Mode == StudyMode.Practice ? "true" : "false")"
+                        disabled="@(set.ChoiceQuestionCount == 0)"
+                        @onclick="() => SetMode(StudyMode.Practice)">
+                    <strong>Practice</strong><span>multiple choice, instant feedback</span>
+                </button>
+                <button type="button" class="seg @(Opt.Mode == StudyMode.Quiz ? "active" : "")"
+                        aria-pressed="@(Opt.Mode == StudyMode.Quiz ? "true" : "false")"
+                        disabled="@(set.ChoiceQuestionCount == 0)"
+                        @onclick="() => SetMode(StudyMode.Quiz)">
+                    <strong>Quiz</strong><span>multiple choice, score at the end</span>
+                </button>
+            </div>
+        </div>
+
+        @if (categories.Count > 1)
+        {
+            <div class="field">
+                <div class="label" id="cat-label">Categories <span class="muted small">(none selected = all)</span></div>
+                <div class="chips" role="group" aria-labelledby="cat-label">
+                    @foreach (var c in categories)
+                    {
+                        var on = Opt.Categories.Contains(c);
+                        <button type="button" class="chip @(on ? "active" : "")" aria-pressed="@(on ? "true" : "false")"
+                                @onclick="() => ToggleCategory(c)">@c</button>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="field row">
+            <label class="label" for="count">Number of questions</label>
+            <select id="count" value="@(Opt.QuestionCount ?? 0)" @onchange="OnCountChanged">
+                <option value="0">All (@eligible)</option>
+                @foreach (var n in CountChoices(eligible))
+                {
+                    <option value="@n">@n</option>
+                }
+            </select>
+        </div>
+
+        <div class="field checks">
+            <label><input type="checkbox" checked="@Opt.ShuffleQuestions" @onchange="e => Opt.ShuffleQuestions = (bool)e.Value!" /> Random question order</label>
+            @if (Opt.Mode != StudyMode.Flashcards)
+            {
+                <label><input type="checkbox" checked="@Opt.ShuffleChoices" @onchange="e => Opt.ShuffleChoices = (bool)e.Value!" /> Shuffle the answer choices</label>
+            }
+            @if (set.Timer is { } t)
+            {
+                <label><input type="checkbox" checked="@Opt.UseTimer" @onchange="e => Opt.UseTimer = (bool)e.Value!" /> Use the set's timer (@TimerText(t))</label>
+            }
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn primary big" disabled="@(eligible == 0)" @onclick="Start">
+                Start (@toPlay question@(toPlay == 1 ? "" : "s"))
+            </button>
+            @if (eligible == 0)
+            {
+                <span class="muted">No questions match these options.</span>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private const long MaxUploadBytes = 60L * 1024 * 1024;
+
+    private bool _busy;
+    private int _inputKey;
+    private List<string> _errors = [];
+
+    private SessionOptions Opt => State.Options;
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        await LoadAsync(file.Name, async () =>
+        {
+            await using var stream = file.OpenReadStream(MaxUploadBytes);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            return buffer.ToArray();
+        });
+    }
+
+    private Task LoadSampleAsync(string fileName) =>
+        LoadAsync(fileName, () => Http.GetByteArrayAsync($"samples/{fileName}"));
+
+    private async Task LoadAsync(string name, Func<Task<byte[]>> read)
+    {
+        _busy = true;
+        _errors = [];
+        StateHasChanged();
+        await Task.Delay(30); // let the browser paint the "Reading…" state before the CPU-bound parse
+
+        try
+        {
+            var bytes = await read();
+            var result = QuizSetLoader.Load(bytes, name);
+            if (result.Success)
+                State.SetLoaded(result.Set!, name);
+            else
+                _errors = [.. result.Errors];
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException)
+        {
+            _errors = [$"Could not read \"{name}\": {ex.Message}"];
+        }
+        finally
+        {
+            _busy = false;
+            _inputKey++;
+        }
+    }
+
+    private void SetMode(StudyMode mode)
+    {
+        Opt.Mode = mode;
+        ClampCount();
+    }
+
+    private void ToggleCategory(string category)
+    {
+        if (!Opt.Categories.Remove(category)) Opt.Categories.Add(category);
+        ClampCount();
+    }
+
+    private void OnCountChanged(ChangeEventArgs e) =>
+        Opt.QuestionCount = int.TryParse(e.Value?.ToString(), out var n) && n > 0 ? n : null;
+
+    /// <summary>Drop a count that no longer makes sense after the mode or categories changed.</summary>
+    private void ClampCount()
+    {
+        if (State.Set is { } set && Opt.QuestionCount is { } n && n >= QuizSession.CountEligible(set, Opt))
+            Opt.QuestionCount = null;
+    }
+
+    private static IEnumerable<int> CountChoices(int eligible) =>
+        new[] { 5, 10, 15, 20, 30, 50, 100 }.Where(n => n < eligible);
+
+    private static string MetaLine(QuizSet set)
+    {
+        var parts = new List<string>
+        {
+            $"{set.Questions.Count} question{(set.Questions.Count == 1 ? "" : "s")}",
+            $"{set.ChoiceQuestionCount} with multiple choice",
+        };
+        if (set.Author is not null) parts.Add($"by {set.Author}");
+        if (set.Version is not null) parts.Add($"v{set.Version}");
+        return string.Join(" · ", parts);
+    }
+
+    private static string TimerText(TimerConfig t) => t.Mode == TimerMode.PerQuestion
+        ? $"{t.Seconds} s per question"
+        : $"{FormatTime.Clock(t.Seconds)} for the whole session";
+
+    private void Start()
+    {
+        if (State.Set is not { } set) return;
+        State.Session = QuizSession.Create(set, Opt.Clone());
+        Nav.NavigateTo("play");
+    }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="900" height="190" role="img"><title>Schematic of the Fellowship&#x27;s route with one stop hidden</title><defs>
+  <marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#1b2033" stroke-width="1.3"/></marker>
+  <marker id="open" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1,1 L12,7 L1,13" fill="none" stroke="#1b2033" stroke-width="1.5"/></marker>
+  <marker id="dia" viewBox="0 0 20 14" refX="1" refY="7" markerWidth="17" markerHeight="12" orient="auto-start-reverse"><path d="M1,7 L9,1.5 L19,7 L9,12.5 Z" fill="#fff" stroke="#1b2033" stroke-width="1.3"/></marker>
+  <marker id="diaf" viewBox="0 0 20 14" refX="1" refY="7" markerWidth="17" markerHeight="12" orient="auto-start-reverse"><path d="M1,7 L9,1.5 L19,7 L9,12.5 Z" fill="#1b2033" stroke="#1b2033" stroke-width="1.3"/></marker>
+</defs><rect width="900" height="190" fill="#ffffff"/><line x1="102" y1="95" x2="148" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="232" y1="95" x2="278" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="362" y1="95" x2="408" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="492" y1="95" x2="538" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="622" y1="95" x2="668" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="752" y1="95" x2="798" y2="95" stroke="#1b2033" stroke-width="1.5" marker-end="url(#open)"/>
+<circle cx="60" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="60" y="100" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">The Shire</text>
+<circle cx="190" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="190" y="100" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Bree</text>
+<circle cx="320" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="320" y="100" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Weathertop</text>
+<circle cx="450" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="450" y="100" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Rivendell</text>
+<circle cx="580" cy="95" r="38" fill="#fff4dc" stroke="#b36b00" stroke-width="2"/>
+<text x="580" y="106" font-size="32" font-weight="bold" font-style="normal" text-anchor="middle" fill="#b36b00" font-family="Segoe UI, Roboto, Arial, sans-serif">?</text>
+<circle cx="710" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="710" y="100" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Lothlórien</text>
+<circle cx="840" cy="95" r="38" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="840" y="100" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Amon Hen</text>
+<text x="450.0" y="170" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5d6580" font-family="Segoe UI, Roboto, Arial, sans-serif">The route of the Fellowship, in order (schematic, not to scale)</text>
+<text x="450.0" y="36" font-size="16" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Which stop is hidden?</text></svg>

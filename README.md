@@ -1,0 +1,213 @@
+# Quiz Trainer
+
+![Blazor WebAssembly](https://img.shields.io/badge/Blazor-WebAssembly-lightgrey)
+![.NET 10](https://img.shields.io/badge/.NET-10-lightgrey)
+![Installable web app](https://img.shields.io/badge/PWA-installable-lightgrey)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/kreaton/QuizTrainer?style=flat&logo=github&color=yellow)](https://github.com/kreaton/QuizTrainer/stargazers)
+
+⭐ If Quiz Trainer helps you learn something, [star it on GitHub](https://github.com/kreaton/QuizTrainer). It's free, made by one developer, and stars are how other people find it.
+
+![Quiz Trainer: the start page, where you load a question set](images/banner.png)
+
+**Turn your own questions and pictures into flash cards, multiple choice practice and timed quizzes.**
+
+▶️ **Try it:** <https://kreaton.github.io/QuizTrainer/>
+
+It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with no server or backend. You write a question set as a folder with a `quiz.json` and optional pictures, zip it, and drop the zip on the web page. The file is read by your browser only and is never uploaded.
+
+## What's in it
+
+- **Flash cards**: flip the card, grade yourself "Got it" or "Missed it".
+- **Practice**: multiple choice with instant feedback and explanations.
+- **Quiz**: multiple choice, results only at the end.
+- Questions come in random order (optional), with optional pictures and code snippets.
+- A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
+- An **optional timer that lives in the question set file**: per question or for the whole session.
+
+Three sample sets are built in:
+
+| Set | Questions | Shows off |
+|---|---|---|
+| GoF design patterns | 28 | Diagrams, code snippets, several correct answers, a timer per question |
+| The Lord of the Rings | 25 | One countdown for the whole session |
+| Danske dagsommerfugle | 99 | Photos on both the question and the answer: name the butterfly (names and descriptions in Danish). Photos and texts are from [lepidoptera.dk](https://www.lepidoptera.dk/) and are not covered by this project's licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+
+The first two are also in [`samples/`](samples) as plain folders, so you can copy them as a starting point.
+
+## Make your own question set
+
+1. Create a folder with a `quiz.json` and, if you want pictures, an `images` folder:
+
+   ```
+   my-set/
+     quiz.json
+     images/
+       diagram.png
+   ```
+2. Zip it. Either zip the folder itself or its contents; both work.
+   * Windows: right-click the folder, *Send to, Compressed (zipped) folder*, or in PowerShell
+     `Compress-Archive -Path my-set\* -DestinationPath my-set.zip`
+   * macOS: right-click the folder, *Compress*. Linux: `cd my-set && zip -r ../my-set.zip .`
+3. Open the app and drop the zip on the drop zone (or click it to choose the file).
+
+A bare `quiz.json` also works if you have no pictures.
+If the file has a problem the app lists exactly what to fix (for example
+*Question 7 ("Which pattern ensures a class has only one…"): answer "Singelton" does not match any choice*).
+
+### `quiz.json`
+
+```json
+{
+  "title": "Capitals",
+  "description": "A tiny example set",
+  "timer": { "mode": "perQuestion", "seconds": 20 },
+  "settings": { "passPercent": 70 },
+  "questions": [
+    {
+      "question": "What is the capital of Denmark?",
+      "choices": ["Copenhagen", "Aarhus", "Odense", "Aalborg"],
+      "answer": "Copenhagen",
+      "category": "Europe",
+      "explanation": "Copenhagen is on the island of Zealand."
+    },
+    {
+      "question": "Which of these flags is Denmark's?",
+      "image": "images/flags.svg",
+      "choices": [
+        { "text": "Top left", "correct": true },
+        { "text": "Top right" },
+        { "text": "Bottom left" }
+      ]
+    },
+    {
+      "question": "Name the longest river in Europe.",
+      "answer": "The Volga",
+      "timeSeconds": 40
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `title`, `description`, `author`, `version` | Shown on the start screen. `title` is recommended. |
+| `timer` | Optional. `mode` is `"perQuestion"` (default) or `"total"`; `seconds` is the limit. Leave it out for an untimed set. The learner can switch it off before starting. |
+| `settings` | Optional. `shuffleQuestions` and `shuffleChoices` (default `true`); `passPercent` (1 to 100) shows Passed / Not passed. |
+| `questions[].question` | The prompt. Required. |
+| `questions[].choices` | Optional list of texts, or objects `{ "text", "image", "correct" }` (mixing is fine). Leave out for a flash-card-only question. |
+| `questions[].answer` | With `choices`: the text (case ignored) of the correct choice, or a list of texts when several are correct. Without `choices`: the back of the flash card. |
+| `questions[].image`, `answerImage` | Picture shown with the question / with the answer. Path inside the zip, relative to `quiz.json`. png, jpg, gif, webp, svg, bmp, avif. |
+| `questions[].code` | A code snippet, shown in a monospace block. |
+| `questions[].explanation` | Shown after answering. |
+| `questions[].category` | Lets the learner filter by category and see a score per category. |
+| `questions[].timeSeconds` | Overrides a `perQuestion` timer for this one question. |
+| `questions[].fixedOrder` | `true` keeps the choices in the order written (for "All of the above"). |
+
+Rules worth knowing:
+
+* Several correct answers make a "select all that apply" question. It is graded all or nothing.
+* Choices that are only a picture need `"correct": true` instead of `answer` (there is no text to match).
+* If a choice has `"correct": true`, `answer` becomes free text for the flash card back.
+* The file may contain `// comments` and trailing commas, and property names are case-insensitive.
+* For editor completion and validation, add `"$schema": "path/to/quizset.schema.json"` (the schema is in [`docs/`](docs)).
+
+### How the timer behaves
+
+| Timer | Practice / Quiz | Flash cards |
+|---|---|---|
+| `perQuestion` | When time is up the current selection (if any) is graded, otherwise the question counts as *timed out*. Practice shows the answer; Quiz moves on by itself. | The card flips and counts as missed. The clock stops once you flip the card yourself. |
+| `total` | One countdown for the session. At zero the session ends and unanswered questions count as timed out. | Same. |
+
+### Limits
+
+Zip upload up to 60 MB; `quiz.json` up to 5 MB; each picture up to 10 MB; up to 5000 files and 5000 questions.
+Pictures must be inside the zip (external URLs are ignored on purpose).
+
+## Project layout
+
+```
+QuizTrainer.slnx
+src/QuizTrainer/
+  Models/                  JSON shapes (QuizSetDto) and the validated runtime model (QuizSet)
+  Services/
+    QuizSetLoader.cs       zip/json -> QuizSet, validation, images -> data URIs
+    QuizSession.cs         shuffling, grading, outcomes, summary (no UI, no clock)
+    AppState.cs            the loaded set and current session
+  Pages/                   Home (load + options), Play, Results, Format
+  BuildInfo.cs             Version, build time and commit shown in the footer
+  wwwroot/
+    index.html             Host page, <base href>
+    css/app.css            All styling
+    samples/               The sample zips served by the app
+    manifest.webmanifest
+    icons/                 App icons and favicon, rendered from art/icon.svg
+samples/                   Sample sets as plain folders + build-samples scripts
+docs/quizset.schema.json   JSON schema for quiz.json
+tests/QuizTrainer.Tests/   Dependency-free test runner (see below)
+art/icon.svg               Source of the app icon
+tools/
+  make-icons.ps1           Renders the PNG icons from art/icon.svg
+  make-banner.ps1          Takes the README banner (images/banner.png) from the running app
+```
+
+To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly set is kept only as its zip, `src/QuizTrainer/wwwroot/samples/danske-dagsommerfugle.zip`.
+
+## Running locally
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```bash
+dotnet run --project src/QuizTrainer
+```
+
+Then open http://localhost:5203.
+
+Stop the app before building it again. A running dev server keeps the list of files it started with, and after a rebuild the page can hang while loading.
+
+## Tests
+
+```bash
+dotnet run --project tests/QuizTrainer.Tests
+```
+
+The test runner compiles the app's models, services and Razor pages and drives them with a small in-memory
+Blazor renderer (no browser needed, no NuGet packages needed). It checks the loader (zip layouts, encodings,
+validation messages, limits), the session engine (shuffling, grading, retry, timers) and the Home, Play and
+Results pages including all timer modes. `dotnet run --project tests/QuizTrainer.Tests -- snap` additionally writes static HTML renderings of the
+pages (using `app.css`) into your temp folder, handy for a quick look at the styling. The exit code is 0 when every check passed.
+
+## Publishing
+
+Pushing to `main` runs the tests, builds the app and deploys it to GitHub Pages (<https://kreaton.github.io/QuizTrainer/>) with [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The version is `1.0.<run number>`, set in [`Directory.Build.props`](Directory.Build.props).
+
+Pages serves the app from `/QuizTrainer/`, so the workflow rewrites `<base href="/" />` in `index.html` to match.
+
+## Icons and banner
+
+Both are made with Windows PowerShell and headless Edge:
+
+```bash
+powershell -File tools/make-icons.ps1
+powershell -File tools/make-banner.ps1   # with the app running on localhost:5203
+```
+
+## Changelog
+
+See [CHANGELOG.md](https://github.com/kreaton/QuizTrainer/blob/changelog/CHANGELOG.md) for what changed in each deployed version. It is rebuilt from the commit history after every deploy (`.github/workflows/changelog.yml`).
+
+## License & Authorship
+
+This project is distributed under the terms of the [MIT License](LICENSE), except the photos and texts in the butterfly sample set, which belong to their authors (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+
+**AI authorship note:** Most of the source code in this repository was generated with AI coding agents (Claude Code), under my direction and review. Purely AI-generated material may not be eligible for copyright protection in some jurisdictions. To the extent any part of this project is protected by copyright, it is licensed under the MIT License, and the license's warranty and liability disclaimers apply to the project as a whole.
+
+<!-- notices:start -->
+### Independent development
+
+QuizTrainer is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by Lepidopterologisk Forening, the Tolkien Estate, Microsoft or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
+
+### Third-party notices and asset provenance
+
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists every third-party library, font and online service the project uses, with version, licence, source and whether it was modified. It also records where the icons, images, audio and video came from and how they are licensed.
+<!-- notices:end -->
