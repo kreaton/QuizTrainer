@@ -24,10 +24,12 @@
 
     <div class="samples">
         <span class="muted">Or try a sample:</span>
+        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("gof-patterns.zip")'>GoF design patterns</button>
         <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("lotr.zip")'>The Lord of the Rings</button>
         <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-dagsommerfugle.zip")'>Danske dagsommerfugle</button>
         <span class="muted small">
             (download:
+            <a href="samples/gof-patterns.zip" download>GoF</a>,
             <a href="samples/lotr.zip" download>LOTR</a>,
             <a href="samples/danske-dagsommerfugle.zip" download>Dagsommerfugle, 9 MB</a>)
         </span>

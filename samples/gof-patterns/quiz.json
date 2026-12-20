@@ -1,0 +1,355 @@
+{
+  "title": "GoF Design Patterns",
+  "description": "The 23 Gang of Four patterns: intent, structure and when to use them. Mixes multiple choice, diagrams, code snippets and flash cards.",
+  "author": "Sample set",
+  "version": "1.0",
+  "timer": {
+    "mode": "perQuestion",
+    "seconds": 45
+  },
+  "settings": {
+    "shuffleQuestions": true,
+    "shuffleChoices": true,
+    "passPercent": 75
+  },
+  "questions": [
+    {
+      "question": "Which pattern ensures a class has only one instance and provides a global point of access to it?",
+      "choices": [
+        "Singleton",
+        "Prototype",
+        "Flyweight",
+        "Builder"
+      ],
+      "answer": "Singleton",
+      "category": "Creational",
+      "explanation": "Singleton hides the constructor and exposes a single shared instance. Flyweight also shares objects, but many of them, to save memory."
+    },
+    {
+      "question": "Which pattern defines an interface for creating an object but lets subclasses decide which class to instantiate?",
+      "choices": [
+        "Factory Method",
+        "Abstract Factory",
+        "Builder",
+        "Prototype"
+      ],
+      "answer": "Factory Method",
+      "category": "Creational",
+      "explanation": "Factory Method defers instantiation to subclasses through one overridable creation method. Abstract Factory is a bundle of such methods that creates whole families of products."
+    },
+    {
+      "question": "A UI toolkit must create matching widgets (buttons, menus, scrollbars) for either a Windows or a macOS look, without client code naming concrete classes. Which pattern fits?",
+      "choices": [
+        "Abstract Factory",
+        "Factory Method",
+        "Builder",
+        "Bridge"
+      ],
+      "answer": "Abstract Factory",
+      "category": "Creational",
+      "explanation": "Abstract Factory creates families of related objects. Swapping the factory swaps the whole family consistently."
+    },
+    {
+      "question": "Which pattern does this fluent construction most resembles?",
+      "choices": [
+        "Builder",
+        "Decorator",
+        "Prototype",
+        "Facade"
+      ],
+      "answer": "Builder",
+      "category": "Creational",
+      "code": "var pizza = new PizzaBuilder()\n    .WithCheese()\n    .WithBasil()\n    .Build();",
+      "timeSeconds": 60,
+      "explanation": "Builder separates step-by-step construction of a complex object from its final representation. Fluent APIs are a popular C# flavour of it. (This question overrides the timer: 60 s.)"
+    },
+    {
+      "question": "What is the intent of the Prototype pattern?",
+      "answer": "Create new objects by copying (cloning) an existing instance instead of building them from scratch.",
+      "category": "Creational",
+      "explanation": "Useful when creating an object is expensive, or when the exact class is only known at runtime. In C# this is often a Clone() method or a copy constructor."
+    },
+    {
+      "question": "Describe the structure of Singleton: which three members make it work?",
+      "answer": "A private static instance field\nA private constructor\nA public static accessor (GetInstance) that creates the instance on first use",
+      "category": "Creational",
+      "answerImage": "images/singleton.svg",
+      "explanation": "In modern C# prefer Lazy<T> or a DI container's singleton lifetime over hand-rolled locking."
+    },
+    {
+      "question": "Which pattern lets classes with incompatible interfaces work together by wrapping one in a converter?",
+      "choices": [
+        "Adapter",
+        "Bridge",
+        "Facade",
+        "Proxy"
+      ],
+      "answer": "Adapter",
+      "category": "Structural",
+      "explanation": "Adapter translates one interface into the one the client expects. Facade, by contrast, simplifies a whole subsystem rather than converting an interface."
+    },
+    {
+      "question": "Which pattern decouples an abstraction from its implementation so that the two can vary independently?",
+      "choices": [
+        "Adapter",
+        "Bridge",
+        "Facade",
+        "Proxy"
+      ],
+      "answer": "Bridge",
+      "category": "Structural",
+      "explanation": "Bridge splits a class hierarchy in two (abstraction and implementor) and connects them by composition. Think Shape x Renderer instead of one subclass per combination."
+    },
+    {
+      "question": "Which pattern does this class diagram show?",
+      "choices": [
+        "Decorator",
+        "Composite",
+        "Proxy",
+        "Adapter"
+      ],
+      "answer": "Decorator",
+      "category": "Structural",
+      "image": "images/decorator.svg",
+      "explanation": "The Decorator both IS a Component and HAS exactly one Component, so wrappers can be stacked to add behaviour dynamically (like Stream wrappers: BufferedStream around FileStream)."
+    },
+    {
+      "question": "Which pattern does this class diagram show?",
+      "choices": [
+        "Composite",
+        "Decorator",
+        "Observer",
+        "Flyweight"
+      ],
+      "answer": "Composite",
+      "category": "Structural",
+      "image": "images/composite.svg",
+      "explanation": "Composite lets clients treat single objects (Leaf) and groups (Composite) uniformly. Typical examples: file systems, UI control trees, expression trees."
+    },
+    {
+      "question": "Which pattern provides a unified, simplified interface to a set of interfaces in a subsystem?",
+      "choices": [
+        "Facade",
+        "Adapter",
+        "Mediator",
+        "Proxy"
+      ],
+      "answer": "Facade",
+      "category": "Structural",
+      "explanation": "Facade makes a subsystem easier to use. It does not hide the subsystem; advanced clients may still use it directly. Mediator, on the other hand, coordinates peers that know about it."
+    },
+    {
+      "question": "Which of these are classic uses of the Proxy pattern? (select all that apply)",
+      "choices": [
+        {
+          "text": "Loading a large image only when it is first displayed (virtual proxy)",
+          "correct": true
+        },
+        {
+          "text": "Allowing a call only if the caller has permission (protection proxy)",
+          "correct": true
+        },
+        {
+          "text": "Representing an object that lives in another process or machine (remote proxy)",
+          "correct": true
+        },
+        {
+          "text": "Sharing many fine-grained objects to save memory"
+        }
+      ],
+      "category": "Structural",
+      "explanation": "The last one describes Flyweight. A Proxy has the same interface as the real subject and controls access to it."
+    },
+    {
+      "question": "In the Flyweight pattern, which kind of state is shared between many objects?",
+      "choices": [
+        "Intrinsic state",
+        "Extrinsic state",
+        "Transient state",
+        "Global state"
+      ],
+      "answer": "Intrinsic state",
+      "category": "Structural",
+      "explanation": "Intrinsic state is context-independent and stored inside the flyweight (for example a glyph's shape). Extrinsic state (position, colour) is passed in by the client."
+    },
+    {
+      "question": "Which pattern does this class diagram show?",
+      "choices": [
+        "Observer",
+        "Mediator",
+        "Command",
+        "Chain of Responsibility"
+      ],
+      "answer": "Observer",
+      "category": "Behavioral",
+      "image": "images/observer.svg",
+      "explanation": "A one-to-many dependency: when the Subject changes, all registered Observers are notified. C# events and IObservable<T> are built on the same idea."
+    },
+    {
+      "question": "Swapping an algorithm at runtime through a common interface, as below, is the hallmark of which pattern?",
+      "choices": [
+        "Strategy",
+        "State",
+        "Template Method",
+        "Visitor"
+      ],
+      "answer": "Strategy",
+      "category": "Behavioral",
+      "code": "sorter.SetAlgorithm(new QuickSort());\nsorter.Sort(data);\n\nsorter.SetAlgorithm(new MergeSort());\nsorter.Sort(data);",
+      "explanation": "Strategy encapsulates interchangeable algorithms behind one interface; the client chooses which one to use."
+    },
+    {
+      "question": "How does State differ from Strategy?",
+      "answer": "State: the object changes behaviour when its internal state changes, and state objects often trigger the transitions themselves.\nStrategy: the client picks an interchangeable algorithm, and strategies do not know about each other.",
+      "category": "Behavioral",
+      "explanation": "The class diagrams look almost identical; the difference is intent and who decides when to switch."
+    },
+    {
+      "question": "Which pattern turns a request into an object, enabling queues, logging and undo/redo?",
+      "choices": [
+        "Command",
+        "Memento",
+        "Observer",
+        "Interpreter"
+      ],
+      "answer": "Command",
+      "category": "Behavioral",
+      "explanation": "A Command bundles the receiver, the action and its arguments. Add an Undo() method and you have an undo stack."
+    },
+    {
+      "question": "Which pattern does C#'s foreach rely on through IEnumerable and IEnumerator?",
+      "choices": [
+        "Iterator",
+        "Visitor",
+        "Composite",
+        "Observer"
+      ],
+      "answer": "Iterator",
+      "category": "Behavioral",
+      "explanation": "Iterator gives sequential access to the elements of a collection without exposing how it is stored."
+    },
+    {
+      "question": "Which pattern lets you capture and later restore an object's state without breaking its encapsulation?",
+      "choices": [
+        "Memento",
+        "Command",
+        "Prototype",
+        "State"
+      ],
+      "answer": "Memento",
+      "category": "Behavioral",
+      "explanation": "The originator creates an opaque memento; a caretaker stores it but cannot look inside."
+    },
+    {
+      "question": "Which pattern does this code illustrate?",
+      "choices": [
+        "Template Method",
+        "Strategy",
+        "Factory Method",
+        "Bridge"
+      ],
+      "answer": "Template Method",
+      "category": "Behavioral",
+      "code": "abstract class Report\n{\n    public void Generate()      // the fixed skeleton\n    {\n        Open();\n        WriteBody();            // varies per subclass\n        Close();\n    }\n    protected abstract void WriteBody();\n}",
+      "explanation": "Template Method fixes the order of an algorithm's steps in a base class and lets subclasses override individual steps. It uses inheritance; Strategy uses composition."
+    },
+    {
+      "question": "What technique makes the Visitor pattern work in languages with single dispatch such as C#?",
+      "choices": [
+        "Double dispatch",
+        "Operator overloading",
+        "Reflection only",
+        "Late binding of fields"
+      ],
+      "answer": "Double dispatch",
+      "category": "Behavioral",
+      "explanation": "element.Accept(visitor) calls visitor.Visit(this): two virtual calls select the code based on both the element type and the visitor type."
+    },
+    {
+      "question": "ASP.NET Core's middleware pipeline, where each component may handle a request or pass it to the next, is most similar to which pattern?",
+      "choices": [
+        "Chain of Responsibility",
+        "Mediator",
+        "Observer",
+        "Singleton"
+      ],
+      "answer": "Chain of Responsibility",
+      "category": "Behavioral",
+      "explanation": "Chain of Responsibility decouples the sender from the receivers by giving several objects a chance to handle a request."
+    },
+    {
+      "question": "In an airport, planes never talk to each other directly; they only talk to the control tower. Which pattern is that?",
+      "choices": [
+        "Mediator",
+        "Observer",
+        "Facade",
+        "Proxy"
+      ],
+      "answer": "Mediator",
+      "category": "Behavioral",
+      "explanation": "Mediator centralises how a set of objects interact, so they stay loosely coupled to each other."
+    },
+    {
+      "question": "What is the intent of the Interpreter pattern?",
+      "answer": "Represent the grammar of a simple language as a class hierarchy (an abstract syntax tree) and interpret sentences of that language by evaluating the tree.",
+      "category": "Behavioral",
+      "explanation": "Good for small domain-specific languages such as rule or expression evaluators. For complex grammars, a parser generator is usually a better fit."
+    },
+    {
+      "question": "Which of these is NOT one of the three categories used in the Gang of Four book?",
+      "choices": [
+        "Creational",
+        "Structural",
+        "Behavioral",
+        "Architectural"
+      ],
+      "answer": "Architectural",
+      "category": "Basics",
+      "fixedOrder": true,
+      "explanation": "The three GoF categories are Creational, Structural and Behavioral. Architectural patterns (MVC, layers, ...) came from other literature."
+    },
+    {
+      "question": "Which of these are creational patterns? (select all that apply)",
+      "choices": [
+        {
+          "text": "Abstract Factory",
+          "correct": true
+        },
+        {
+          "text": "Builder",
+          "correct": true
+        },
+        {
+          "text": "Singleton",
+          "correct": true
+        },
+        {
+          "text": "Facade"
+        },
+        {
+          "text": "Observer"
+        }
+      ],
+      "category": "Basics",
+      "explanation": "Facade is structural and Observer is behavioral."
+    },
+    {
+      "question": "How many design patterns are catalogued in the original 1994 Gang of Four book?",
+      "choices": [
+        "23",
+        "18",
+        "25",
+        "31"
+      ],
+      "answer": "23",
+      "category": "Basics",
+      "explanation": "5 creational, 7 structural and 11 behavioral patterns."
+    },
+    {
+      "question": "Complete the GoF design principle: \"Program to an ____, not an implementation.\"",
+      "answer": "interface",
+      "category": "Basics",
+      "explanation": "The other famous principle from the same book: favour object composition over class inheritance."
+    }
+  ]
+}

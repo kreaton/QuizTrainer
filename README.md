@@ -25,14 +25,15 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 - A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
 - An **optional timer that lives in the question set file**: per question or for the whole session.
 
-Two sample sets are built in:
+Three sample sets are built in:
 
 | Set | Questions | Shows off |
 |---|---|---|
+| GoF design patterns | 28 | Diagrams, code snippets, several correct answers, a timer per question |
 | The Lord of the Rings | 25 | One countdown for the whole session |
 | Danske dagsommerfugle | 99 | Photos on both the question and the answer: name the butterfly (names and descriptions in Danish). Photos and texts are from [lepidoptera.dk](https://www.lepidoptera.dk/) and are not covered by this project's licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
-The Lord of the Rings set is also in [`samples/`](samples) as a plain folder, so you can copy it as a starting point.
+The first two are also in [`samples/`](samples) as plain folders, so you can copy them as a starting point.
 
 ## Make your own question set
 
@@ -141,7 +142,7 @@ src/QuizTrainer/
     samples/               The sample zips served by the app
     manifest.webmanifest
     icons/                 App icons and favicon, rendered from art/icon.svg
-samples/                   Sample set as a plain folder + build-samples scripts
+samples/                   Sample sets as plain folders + build-samples scripts
 docs/quizset.schema.json   JSON schema for quiz.json
 tests/QuizTrainer.Tests/   Dependency-free test runner (see below)
 art/icon.svg               Source of the app icon
@@ -150,7 +151,7 @@ tools/
   make-banner.ps1          Takes the README banner (images/banner.png) from the running app
 ```
 
-To rebuild the Lord of the Rings zip after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly set is kept only as its zip, `src/QuizTrainer/wwwroot/samples/danske-dagsommerfugle.zip`.
+To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly set is kept only as its zip, `src/QuizTrainer/wwwroot/samples/danske-dagsommerfugle.zip`.
 
 ## Running locally
 

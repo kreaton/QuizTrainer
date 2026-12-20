@@ -18,8 +18,6 @@ public static class Harness
     static int _pass, _fail;
     static readonly string RepoRoot = FindRepoRoot();
     static readonly string Samples = Path.Combine(RepoRoot, "src", "QuizTrainer", "wwwroot", "samples");
-    // Test data only, not served by the app: covers code snippets, multi-answer and flash-card-only questions.
-    static readonly string Fixtures = Path.Combine(RepoRoot, "tests", "QuizTrainer.Tests", "fixtures");
 
     static string FindRepoRoot()
     {
@@ -62,7 +60,6 @@ public static class Harness
     }
     static byte[] U(string s) => Encoding.UTF8.GetBytes(s);
     static LoadResult LoadSample(string name) => QuizSetLoader.Load(File.ReadAllBytes($"{Samples}/{name}"), name);
-    static LoadResult LoadFixture(string name) => QuizSetLoader.Load(File.ReadAllBytes($"{Fixtures}/{name}"), name);
     static bool HasMsg(IEnumerable<string> msgs, string part) => msgs.Any(m => m.Contains(part, StringComparison.OrdinalIgnoreCase));
 
     const string TinyJson = """{ "title":"T", "questions":[ {"question":"Q?","choices":["a","b"],"answer":"a"} ] }""";
@@ -70,8 +67,8 @@ public static class Harness
     // ------------------------------------------------------------------ loader
     static void LoaderTests()
     {
-        Section("Loader: fixture and samples");
-        var gof = LoadFixture("gof-patterns.zip");
+        Section("Loader: samples");
+        var gof = LoadSample("gof-patterns.zip");
         Check(gof.Success, "gof loads: " + string.Join("; ", gof.Errors));
         var g = gof.Set!;
         Check(g.Title == "GoF Design Patterns", "gof title");
@@ -217,11 +214,11 @@ public static class Harness
         File.Copy(Path.Combine(RepoRoot, "src", "QuizTrainer", "wwwroot", "css", "app.css"), $"{dir}/app.css", true);
         void Save(string name, TestRenderer r, int id) => File.WriteAllText($"{dir}/{name}.html", Page(r.Dom(id).ToHtml()));
 
-        var gof = FixtureSet();
+        var gof = SampleSet();
         var (r1, st1, _) = Setup();
         var id = await r1.RenderAsync<Home>();
         Save("home-empty", r1, id);
-        await r1.Click(id, b => b.Text == "The Lord of the Rings");
+        await r1.Click(id, b => b.Text == "GoF design patterns");
         Save("home-loaded", r1, id);
 
         QuizSession One(string contains, StudyMode mode, bool timer = true)
@@ -283,12 +280,12 @@ public static class Harness
     }
 
     // ----------------------------------------------------------------- session
-    static QuizSet FixtureSet() => LoadFixture("gof-patterns.zip").Set!;
+    static QuizSet SampleSet(string name = "gof-patterns.zip") => LoadSample(name).Set!;
 
     static void SessionTests()
     {
         Section("Session");
-        var set = FixtureSet();
+        var set = SampleSet();
         var rng = new Random(42);
 
         var practice = QuizSession.Create(set, new SessionOptions { Mode = StudyMode.Practice }, rng);
@@ -369,7 +366,7 @@ public static class Harness
         Check(timed.Items.Where(i => i != longQ).All(i => timed.QuestionTimeLimit(i) == 45), "default 45 s");
         var off = QuizSession.Create(set, new SessionOptions { Mode = StudyMode.Practice, UseTimer = false }, rng);
         Check(off.ActiveTimer is null && off.QuestionTimeLimit(off.Current) is null && off.TotalTimeLimit is null, "timer can be switched off");
-        var lotrSession = QuizSession.Create(LoadSample("lotr.zip").Set!, new SessionOptions { Mode = StudyMode.Practice, UseTimer = true }, rng);
+        var lotrSession = QuizSession.Create(SampleSet("lotr.zip"), new SessionOptions { Mode = StudyMode.Practice, UseTimer = true }, rng);
         Check(lotrSession.TotalTimeLimit == 900 && lotrSession.QuestionTimeLimit(lotrSession.Current) is null, "total timer");
     }
 
@@ -408,13 +405,9 @@ public static class Harness
         Check(dom.Find("input").Any(n => n.Attrs.GetValueOrDefault("type") == "file"), "file input present");
 
         // load a sample through the button (HttpClient stub serves the real zip)
-        await r.Click(id, b => b.Text == "The Lord of the Rings");
-        Check(state.Set?.Title == "The Lord of the Rings", "sample button loads the set: " + string.Join(";", r.Dom(id).Find("li").Select(x => x.Text)));
-
-        // the option checks need a set with more variety than the samples have
-        state.SetLoaded(FixtureSet(), "gof-patterns.zip");
-        await r.Click(id, b => b.Text.StartsWith("Practice")); // re-renders with the new set
+        await r.Click(id, b => b.Text == "GoF design patterns");
         dom = r.Dom(id);
+        Check(state.Set?.Title == "GoF Design Patterns", "sample button loads the set: " + string.Join(";", r.Dom(id).Find("li").Select(x => x.Text)));
         Check(dom.Text.Contains("Choose how to study") && dom.Text.Contains("28 questions"), "options appear");
         Check(dom.Text.Contains("Use the set's timer (45 s per question)"), "timer checkbox shown with description");
 
@@ -438,12 +431,12 @@ public static class Harness
         // error path: not a valid file
         var (r2, state2, _) = Setup(() => new HttpClient(new FuncHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(U("not json")) })) { BaseAddress = new Uri("http://localhost/") });
         var id2 = await r2.RenderAsync<Home>();
-        await r2.Click(id2, b => b.Text == "The Lord of the Rings");
+        await r2.Click(id2, b => b.Text == "GoF design patterns");
         var d2 = r2.Dom(id2);
         Check(d2.Text.Contains("could not be loaded") && state2.Set is null, "bad sample shows error alert: " + d2.Find("li").FirstOrDefault()?.Text);
         var (r3, _, _) = Setup(() => new HttpClient(new FuncHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound))) { BaseAddress = new Uri("http://localhost/") });
         var id3 = await r3.RenderAsync<Home>();
-        await r3.Click(id3, b => b.Text == "The Lord of the Rings");
+        await r3.Click(id3, b => b.Text == "GoF design patterns");
         Check(r3.Dom(id3).Text.Contains("Could not read"), "HTTP 404 shows friendly message: " + r3.Dom(id3).Text.Length);
 
         // warnings are surfaced

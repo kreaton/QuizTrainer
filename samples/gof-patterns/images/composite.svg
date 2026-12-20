@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" width="780" height="380" role="img"><title>Class diagram: a Composite holds a list of Components, and Leaf and Composite both implement Component</title><defs>
+  <marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#1b2033" stroke-width="1.3"/></marker>
+  <marker id="open" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1,1 L12,7 L1,13" fill="none" stroke="#1b2033" stroke-width="1.5"/></marker>
+  <marker id="dia" viewBox="0 0 20 14" refX="1" refY="7" markerWidth="17" markerHeight="12" orient="auto-start-reverse"><path d="M1,7 L9,1.5 L19,7 L9,12.5 Z" fill="#fff" stroke="#1b2033" stroke-width="1.3"/></marker>
+  <marker id="diaf" viewBox="0 0 20 14" refX="1" refY="7" markerWidth="17" markerHeight="12" orient="auto-start-reverse"><path d="M1,7 L9,1.5 L19,7 L9,12.5 Z" fill="#1b2033" stroke="#1b2033" stroke-width="1.3"/></marker>
+</defs><rect width="780" height="380" fill="#ffffff"/><rect x="240" y="20" width="230" height="142" rx="6" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="1.6"/>
+<text x="355.0" y="40" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5d6580" font-family="Segoe UI, Roboto, Arial, sans-serif">«interface»</text>
+<text x="355.0" y="56" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Component</text>
+<line x1="240" y1="66" x2="470" y2="66" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="250" y="84" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif"></text>
+<line x1="240" y1="94" x2="470" y2="94" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="250" y="112" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Operation()</text>
+<text x="250" y="132" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Add(c)</text>
+<text x="250" y="152" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Remove(c)</text>
+<rect x="30" y="230" width="190" height="86" rx="6" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="1.6"/>
+<text x="125.0" y="250" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Leaf</text>
+<line x1="30" y1="260" x2="220" y2="260" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="40" y="278" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif"></text>
+<line x1="30" y1="288" x2="220" y2="288" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="40" y="306" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Operation()</text>
+<rect x="400" y="230" width="270" height="126" rx="6" fill="#f3f6ff" stroke="#3b5bdb" stroke-width="1.6"/>
+<text x="535.0" y="250" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Composite</text>
+<line x1="400" y1="260" x2="670" y2="260" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="410" y="278" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">children: List&lt;Component&gt;</text>
+<line x1="400" y1="288" x2="670" y2="288" stroke="#3b5bdb" stroke-width="1.2"/>
+<text x="410" y="306" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Operation()</text>
+<text x="410" y="326" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Add(c)</text>
+<text x="410" y="346" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">Remove(c)</text>
+<line x1="125" y1="230" x2="290" y2="162" stroke="#1b2033" stroke-width="1.5" marker-end="url(#tri)"/>
+<line x1="535" y1="230" x2="420" y2="162" stroke="#1b2033" stroke-width="1.5" marker-end="url(#tri)"/>
+<path d="M670,270 H700 V80 H470" fill="none" stroke="#1b2033" stroke-width="1.5" marker-start="url(#diaf)" marker-end="url(#open)"/>
+<text x="706" y="180" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b2033" font-family="Segoe UI, Roboto, Arial, sans-serif">children *</text></svg>
