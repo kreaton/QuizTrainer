@@ -21,18 +21,19 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 - **Flash cards**: flip the card, grade yourself "Got it" or "Missed it".
 - **Practice**: multiple choice with instant feedback and explanations.
 - **Quiz**: multiple choice, results only at the end.
-- Questions come in random order (optional), with optional pictures and code snippets.
+- Questions come in random order (optional), with optional pictures and code snippets. A question or an answer can show several pictures side by side, each with a caption; click one to enlarge it.
+- The interface is in **English or Danish**: it follows the browser's language, and the menu at the top right changes it (the choice is remembered). More languages can be added, see [Interface languages](#interface-languages).
 - A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
 - An **optional timer that lives in the question set file**: per question or for the whole session.
 
-Four sample sets are built in:
+Four sample sets are built in. Pick one from the list on the start page; the list is read from [`samples.json`](src/QuizTrainer/wwwroot/samples/samples.json), see [The sample list](#the-sample-list).
 
 | Set | Questions | Shows off |
 |---|---|---|
 | GoF design patterns | 28 | Diagrams, code snippets, several correct answers, a timer per question |
 | The Lord of the Rings | 25 | One countdown for the whole session |
 | Danske dagsommerfugle | 99 | Photos on both the question and the answer: name the butterfly (names and descriptions in Danish). Photos and texts are from [lepidoptera.dk](https://www.lepidoptera.dk/) and are not covered by this project's licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
-| Danske træer og buske | 127 | Photos of whole trees, bark, leaves and fruits: name the tree or shrub (in Danish). The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Danske træer og buske | 143 | Photos of whole trees, bark, leaves and fruits, also several at once with captions: name the tree or shrub (in Danish). The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 The first two are also in [`samples/`](samples) as plain folders, so you can copy them as a starting point.
 
@@ -97,6 +98,15 @@ If the file has a problem the app lists exactly what to fix (for example
       ]
     },
     {
+      "question": "Which city do these two pictures show?",
+      "images": [
+        { "image": "images/harbour.jpg", "caption": "The harbour" },
+        { "image": "images/tower.jpg", "caption": "A tower" }
+      ],
+      "choices": ["Copenhagen", "Stockholm", "Oslo"],
+      "answer": "Copenhagen"
+    },
+    {
       "question": "Name the longest river in Europe.",
       "answer": "The Volga",
       "timeSeconds": 40
@@ -113,7 +123,8 @@ If the file has a problem the app lists exactly what to fix (for example
 | `questions[].question` | The prompt. Required. |
 | `questions[].choices` | Optional list of texts, or objects `{ "text", "image", "correct" }` (mixing is fine). Leave out for a flash-card-only question. |
 | `questions[].answer` | With `choices`: the text (case ignored) of the correct choice, or a list of texts when several are correct. Without `choices`: the back of the flash card. |
-| `questions[].image`, `answerImage` | Picture shown with the question / with the answer. Path inside the zip, relative to `quiz.json`. png, jpg, gif, webp, svg, bmp, avif. |
+| `questions[].image`, `answerImage` | Picture shown with the question / with the answer. Path inside the zip, relative to `quiz.json`. png, jpg, gif, webp, svg, bmp, avif. Either may also be a **list** of pictures, and each picture may be `{ "image": "path", "caption": "text" }` to show a caption under it. |
+| `questions[].images`, `answerImages` | The same as `image` / `answerImage` (use whichever reads better; if both are given, `image` comes first). At most 12 pictures per question or answer. |
 | `questions[].code` | A code snippet, shown in a monospace block. |
 | `questions[].explanation` | Shown after answering. |
 | `questions[].category` | Lets the learner filter by category and see a score per category. |
@@ -128,6 +139,8 @@ Rules worth knowing:
 * The file may contain `// comments` and trailing commas, and property names are case-insensitive.
 * For editor completion and validation, add `"$schema": "path/to/quizset.schema.json"` (the schema is in [`docs/`](docs)).
 
+Files written before pictures could be lists still work unchanged: a single path is simply a list of one.
+
 ### How the timer behaves
 
 | Timer | Practice / Quiz | Flash cards |
@@ -140,6 +153,29 @@ Rules worth knowing:
 Zip file or download up to 60 MB; `quiz.json` up to 5 MB; each picture up to 10 MB; up to 5000 files and 5000 questions.
 Pictures must be inside the zip (external URLs are ignored on purpose).
 
+## The sample list
+
+The list of samples on the start page comes from `src/QuizTrainer/wwwroot/samples/samples.json`, served as `samples/samples.json`:
+
+```jsonc
+{
+  "samples": [
+    { "name": "GoF design patterns", "url": "gof-patterns.zip" },
+    { "name": "A set on another site", "url": "https://example.com/sets/my-set.zip" }
+  ]
+}
+```
+
+* `name` is shown in the list, in the order written.
+* `url` is relative to `samples.json` (so `gof-patterns.zip` is the file next to it), or a full address of a zip on another site. A remote zip is downloaded like a [set from a web address](#load-a-set-from-a-web-address), so that site must allow it (CORS).
+* Entries without a usable `name` and `url` are skipped. Without a readable `samples.json` the list is simply not shown.
+
+## Interface languages
+
+The texts of the interface are in `src/QuizTrainer/Languages/`, one file per language (`en.json`, `da.json`), built into the app. To add a language, copy `en.json` to `<code>.json` (for example `de.json`), translate the values and set `"_name"` to the language's own name; it then appears in the menu. Keep the `{0}` placeholders and the HTML tags. Keys ending in `.one` and `.other` are the singular and plural forms. A text missing from a file is shown in English, and the tests list any key that is missing or extra compared with `en.json`.
+
+The app starts in the language given by `?lang=da` in the address, otherwise the one chosen earlier, otherwise the browser's language if there is a file for it, otherwise English. The questions themselves are in whatever language the set is written in.
+
 ## Project layout
 
 ```
@@ -149,14 +185,19 @@ src/QuizTrainer/
   Services/
     QuizSetLoader.cs       zip/json -> QuizSet, validation, images -> data URIs
     QuizUrl.cs             ?zip= parameter and downloading a set from a web address
+    SampleList.cs          Reads samples/samples.json
+    Texts.cs               Interface texts in the chosen language
     QuizSession.cs         shuffling, grading, outcomes, summary (no UI, no clock)
     AppState.cs            the loaded set and current session
   Pages/                   Home (load + options), Play, Results, Format
+  Components/              Pictures of a question (QuestionMedia), base class that redraws on a language change
+  Languages/               en.json, da.json: the interface texts
   BuildInfo.cs             Version, build time and commit shown in the footer
   wwwroot/
     index.html             Host page, <base href>
     css/app.css            All styling
-    samples/               The sample zips served by the app
+    js/quiztrainer.js      Remembers the interface language
+    samples/               The sample zips served by the app, and samples.json, the list of them
     manifest.webmanifest
     icons/                 App icons and favicon, rendered from art/icon.svg
 samples/                   Sample sets as plain folders + build-samples scripts
@@ -190,8 +231,8 @@ dotnet run --project tests/QuizTrainer.Tests
 
 The test runner compiles the app's models, services and Razor pages and drives them with a small in-memory
 Blazor renderer (no browser needed, no NuGet packages needed). It checks the loader (zip layouts, encodings,
-validation messages, limits), loading from a web address, the session engine (shuffling, grading, retry, timers) and the Home, Play and
-Results pages including all timer modes. `dotnet run --project tests/QuizTrainer.Tests -- snap` additionally writes static HTML renderings of the
+validation messages, limits, several pictures per question), the sample list, the language files (complete, and every key the code uses exists), loading from a web address, the session engine (shuffling, grading, retry, timers) and the Home, Play and
+Results pages including all timer modes, in English and Danish. `dotnet run --project tests/QuizTrainer.Tests -- snap` additionally writes static HTML renderings of the
 pages (using `app.css`) into your temp folder, handy for a quick look at the styling. The exit code is 0 when every check passed.
 
 ## Publishing

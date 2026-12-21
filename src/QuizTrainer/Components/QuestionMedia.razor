@@ -1,14 +1,47 @@
+@inherits LocalizedComponent
+
 @if (!string.IsNullOrEmpty(Code))
 {
     <pre class="code"><code>@Code</code></pre>
 }
-@if (!string.IsNullOrEmpty(Image))
+@if (Images.Count == 1 && Images[0].Caption is null)
 {
-    <img class="media" src="@Image" alt="@Alt" />
+    <img class="media" src="@Images[0].Url" alt="@Alt" />
+}
+else if (Images.Count > 0)
+{
+    <div class="media-grid">
+        @for (var i = 0; i < Images.Count; i++)
+        {
+            var n = i;
+            var p = Images[n];
+            var zoomed = _zoom == n;
+            <figure class="@(zoomed ? "zoom" : "")">
+                <button type="button" class="zoom-btn" title="@(zoomed ? T["pic.unzoom"] : T["pic.zoom"])"
+                        aria-pressed="@(zoomed ? "true" : "false")" @onclick="() => _zoom = zoomed ? null : n">
+                    <img src="@p.Url" alt="@(p.Caption ?? $"{Alt} {n + 1}")" />
+                </button>
+                @if (p.Caption is not null)
+                {
+                    <figcaption>@p.Caption</figcaption>
+                }
+            </figure>
+        }
+    </div>
 }
 
 @code {
     [Parameter] public string? Code { get; set; }
-    [Parameter] public string? Image { get; set; }
-    [Parameter] public string Alt { get; set; } = "Illustration";
+    [Parameter] public IReadOnlyList<Picture> Images { get; set; } = [];
+    [Parameter] public string Alt { get; set; } = "";
+
+    private int? _zoom;
+    private IReadOnlyList<Picture>? _shown;
+
+    protected override void OnParametersSet()
+    {
+        // A new question starts with every picture at normal size.
+        if (!ReferenceEquals(_shown, Images)) _zoom = null;
+        _shown = Images;
+    }
 }

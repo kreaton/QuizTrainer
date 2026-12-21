@@ -10,6 +10,9 @@ public enum TimerMode
 
 public sealed record TimerConfig(TimerMode Mode, int Seconds);
 
+/// <summary>A picture ready to show: a data: URL, with an optional caption under it.</summary>
+public sealed record Picture(string Url, string? Caption = null);
+
 public sealed record Choice(string? Text, string? ImageUrl, bool IsCorrect);
 
 public sealed class Question
@@ -18,14 +21,18 @@ public sealed class Question
     public required int Number { get; init; }
     public required string Text { get; init; }
     public string? Code { get; init; }
-    public string? ImageUrl { get; init; }
+    /// <summary>Pictures shown with the question, in the written order.</summary>
+    public IReadOnlyList<Picture> Images { get; init; } = [];
+    public string? ImageUrl => Images.Count > 0 ? Images[0].Url : null;
 
     /// <summary>Empty for flash-card-only questions.</summary>
     public IReadOnlyList<Choice> Choices { get; init; } = [];
 
     /// <summary>What the back of a flash card / the feedback panel shows.</summary>
     public required string AnswerText { get; init; }
-    public string? AnswerImageUrl { get; init; }
+    /// <summary>Pictures shown with the answer.</summary>
+    public IReadOnlyList<Picture> AnswerImages { get; init; } = [];
+    public string? AnswerImageUrl => AnswerImages.Count > 0 ? AnswerImages[0].Url : null;
     public string? Explanation { get; init; }
     public required string Category { get; init; }
 

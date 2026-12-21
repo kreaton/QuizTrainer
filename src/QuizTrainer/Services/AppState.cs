@@ -10,6 +10,8 @@ public sealed class AppState
     public string? SourceName { get; private set; }
     /// <summary>Where the set was downloaded from; null for a file from the user's own device.</summary>
     public Uri? SourceUrl { get; private set; }
+    /// <summary>The sample list, read once from samples/samples.json; null until then.</summary>
+    public IReadOnlyList<Sample>? Samples { get; set; }
     public SessionOptions Options { get; set; } = new();
     public QuizSession? Session { get; set; }
 

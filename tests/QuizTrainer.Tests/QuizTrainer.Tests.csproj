@@ -25,6 +25,8 @@
     <Compile Include="..\..\src\QuizTrainer\BuildInfo.cs" Link="BuildInfo.cs" />
     <Compile Include="..\..\src\QuizTrainer\Models\*.cs" Link="Models\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\QuizTrainer\Services\*.cs" Link="Services\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\QuizTrainer\Components\*.cs" Link="Components\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\src\QuizTrainer\Languages\*.json" LogicalName="QuizTrainer.Languages.%(Filename)%(Extension)" Link="Languages\%(Filename)%(Extension)" />
     <RazorComponent Include="..\..\src\QuizTrainer\Pages\*.razor" Link="Pages\%(Filename)%(Extension)" />
     <RazorComponent Include="..\..\src\QuizTrainer\Components\*.razor" Link="Components\%(Filename)%(Extension)" />
     <RazorComponent Include="..\..\src\QuizTrainer\Layout\*.razor" Link="Layout\%(Filename)%(Extension)" />

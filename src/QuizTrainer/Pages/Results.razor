@@ -1,8 +1,9 @@
 @page "/results"
+@inherits LocalizedComponent
 @inject AppState State
 @inject NavigationManager Nav
 
-<PageTitle>Results · Quiz Trainer</PageTitle>
+<PageTitle>@T["results.title"] · Quiz Trainer</PageTitle>
 
 @if (_s is not null)
 {
@@ -10,7 +11,7 @@
     var missed = sum.Total - sum.Correct;
     var shown = _onlyMissed ? _s.Items.Where(i => i.Outcome != Outcome.Correct).ToList() : _s.Items.ToList();
 
-    <h1>Results</h1>
+    <h1>@T["results.title"]</h1>
     <p class="muted">@_s.Set.Title · @ModeLabel</p>
 
     <section class="panel score-panel">
@@ -25,23 +26,23 @@
             @if (sum.Passed is { } passed)
             {
                 <div class="badge @(passed ? "ok" : "no")">
-                    @(passed ? "Passed" : "Not passed") · @_s.Set.PassPercent% needed
+                    @(passed ? T["results.passed"] : T["results.notPassed"]) · @T.F("results.needed", _s.Set.PassPercent)
                 </div>
             }
             <dl class="counts">
-                <div class="good-text"><dt>Correct</dt><dd>@sum.Correct</dd></div>
-                <div class="bad-text"><dt>@(_s.Mode == StudyMode.Flashcards ? "Missed" : "Wrong")</dt><dd>@sum.Wrong</dd></div>
-                <div><dt>Timed out</dt><dd>@sum.TimedOut</dd></div>
-                <div><dt>Skipped</dt><dd>@sum.Skipped</dd></div>
+                <div class="good-text"><dt>@T["outcome.correct"]</dt><dd>@sum.Correct</dd></div>
+                <div class="bad-text"><dt>@(_s.Mode == StudyMode.Flashcards ? T["outcome.missed"] : T["outcome.wrong"])</dt><dd>@sum.Wrong</dd></div>
+                <div><dt>@T["outcome.timedOut"]</dt><dd>@sum.TimedOut</dd></div>
+                <div><dt>@T["outcome.skipped"]</dt><dd>@sum.Skipped</dd></div>
             </dl>
-            <div class="muted small">Time spent on questions: @FormatTime.Spent(sum.TimeSpent)</div>
+            <div class="muted small">@T.F("results.time", FormatTime.Spent(sum.TimeSpent))</div>
         </div>
     </section>
 
     @if (sum.Categories.Count > 1)
     {
         <section class="panel">
-            <h2>By category</h2>
+            <h2>@T["results.byCategory"]</h2>
             <ul class="cat-bars">
                 @foreach (var c in sum.Categories)
                 {
@@ -59,18 +60,18 @@
     <div class="actions">
         @if (missed > 0)
         {
-            <button type="button" class="btn primary" @onclick="RetryMissed">Retry the @missed missed</button>
+            <button type="button" class="btn primary" @onclick="RetryMissed">@T.N("results.retry", missed)</button>
         }
-        <button type="button" class="btn @(missed > 0 ? "" : "primary")" @onclick="Again">Again with the same settings</button>
-        <button type="button" class="btn" @onclick="Home">Change settings or set</button>
+        <button type="button" class="btn @(missed > 0 ? "" : "primary")" @onclick="Again">@T["results.again"]</button>
+        <button type="button" class="btn" @onclick="Home">@T["results.change"]</button>
     </div>
 
     <section class="panel">
         <div class="review-head">
-            <h2>Review</h2>
+            <h2>@T["results.review"]</h2>
             @if (missed > 0)
             {
-                <label class="small"><input type="checkbox" checked="@_onlyMissed" @onchange="e => _onlyMissed = (bool)e.Value!" /> Only show what I missed</label>
+                <label class="small"><input type="checkbox" checked="@_onlyMissed" @onchange="e => _onlyMissed = (bool)e.Value!" /> @T["results.onlyMissed"]</label>
             }
         </div>
 
@@ -85,20 +86,17 @@
                             <span class="review-q">@q.Text</span>
                         </summary>
                         <div class="review-body">
-                            <QuestionMedia Code="@q.Code" Image="@q.ImageUrl" Alt="Picture for the question" />
-                            <div><span class="answer-label">Result</span> @OutcomeText(item)</div>
+                            <QuestionMedia Code="@q.Code" Images="@q.Images" Alt="@T["pic.question"]" />
+                            <div><span class="answer-label">@T["results.result"]</span> @OutcomeText(item)</div>
                             @if (item.Selected.Count > 0)
                             {
                                 <div>
-                                    <span class="answer-label">Your answer</span>
-                                    <span class="answer-text">@string.Join("\n", item.Selected.Select(i => q.Choices[i].Text ?? "(picture)"))</span>
+                                    <span class="answer-label">@T["results.yourAnswer"]</span>
+                                    <span class="answer-text">@string.Join("\n", item.Selected.Select(i => q.Choices[i].Text ?? T["results.picture"]))</span>
                                 </div>
                             }
-                            <div><span class="answer-label">Correct answer</span> <span class="answer-text">@q.AnswerText</span></div>
-                            @if (q.AnswerImageUrl is not null)
-                            {
-                                <img class="media" src="@q.AnswerImageUrl" alt="Picture for the answer" />
-                            }
+                            <div><span class="answer-label">@T["results.correctAnswer"]</span> <span class="answer-text">@q.AnswerText</span></div>
+                            <QuestionMedia Images="@q.AnswerImages" Alt="@T["pic.answer"]" />
                             @if (q.Explanation is not null)
                             {
                                 <p class="explanation">@q.Explanation</p>
@@ -110,7 +108,7 @@
         </ol>
         @if (shown.Count == 0)
         {
-            <p class="muted">Nothing to show.</p>
+            <p class="muted">@T["results.nothing"]</p>
         }
     </section>
 }
@@ -121,9 +119,9 @@
 
     private string ModeLabel => _s?.Mode switch
     {
-        StudyMode.Flashcards => "Flash cards",
-        StudyMode.Practice => "Practice",
-        _ => "Quiz",
+        StudyMode.Flashcards => T["mode.flashcards"],
+        StudyMode.Practice => T["mode.practice"],
+        _ => T["mode.quiz"],
     };
 
     protected override void OnInitialized()
@@ -179,10 +177,10 @@
 
     private string OutcomeText(SessionItem i) => i.Outcome switch
     {
-        Outcome.Correct => _s?.Mode == StudyMode.Flashcards ? "Got it" : "Correct",
-        Outcome.Wrong => _s?.Mode == StudyMode.Flashcards ? "Missed" : "Wrong",
-        Outcome.TimedOut => "Timed out",
-        Outcome.Skipped => "Skipped / not reached",
-        _ => "Not answered",
+        Outcome.Correct => _s?.Mode == StudyMode.Flashcards ? T["play.gotIt"] : T["outcome.correct"],
+        Outcome.Wrong => _s?.Mode == StudyMode.Flashcards ? T["outcome.missed"] : T["outcome.wrong"],
+        Outcome.TimedOut => T["outcome.timedOut"],
+        Outcome.Skipped => T["outcome.notReached"],
+        _ => T["outcome.none"],
     };
 }

@@ -1,10 +1,10 @@
 @page "/play"
 @using System.Diagnostics
-@implements IDisposable
+@inherits LocalizedComponent
 @inject AppState State
 @inject NavigationManager Nav
 
-<PageTitle>@(_s?.Set.Title ?? "Quiz") · Quiz Trainer</PageTitle>
+<PageTitle>@(_s?.Set.Title ?? T["mode.quiz"]) · Quiz Trainer</PageTitle>
 
 @if (_s is not null)
 {
@@ -19,7 +19,7 @@
     <div class="play">
         <div class="play-top">
             <div class="muted">
-                Question <strong>@(_s.Index + 1)</strong> of @total · @ModeLabel
+                @T.Html("play.progress", _s.Index + 1, total, ModeLabel)
             </div>
             @if (_s.Mode != StudyMode.Quiz)
             {
@@ -28,7 +28,7 @@
                     <span class="bad-text">✘ @(Count(Outcome.Wrong) + Count(Outcome.TimedOut))</span>
                 </div>
             }
-            <button type="button" class="btn ghost" @onclick="Quit">End session</button>
+            <button type="button" class="btn ghost" @onclick="Quit">@T["play.end"]</button>
         </div>
 
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@_s.Index">
@@ -38,15 +38,15 @@
         @if (totalLimit is { } tl)
         {
             var left = Math.Max(0, tl - _clock.Elapsed.TotalSeconds);
-            <div class="timer total @(left <= 30 ? "low" : "")" aria-label="Time left in session">
-                ⏱ Session time left: <strong>@FormatTime.Clock(left)</strong>
+            <div class="timer total @(left <= 30 ? "low" : "")" aria-label="@T["play.sessionLeft.label"]">
+                ⏱ @T.Html("play.sessionLeft", FormatTime.Clock(left))
             </div>
         }
         @if (qLimit is { } ql)
         {
             var left = item.IsAnswered || _revealed ? Math.Max(0, ql - _frozenSpent.TotalSeconds) : Math.Max(0, ql - Elapsed.TotalSeconds);
             var frozen = item.IsAnswered || _revealed;
-            <div class="timer @(left <= Math.Min(10, ql * 0.25) && !frozen ? "low" : "") @(frozen ? "frozen" : "")" aria-label="Time left for this question">
+            <div class="timer @(left <= Math.Min(10, ql * 0.25) && !frozen ? "low" : "") @(frozen ? "frozen" : "")" aria-label="@T["play.questionLeft.label"]">
                 <span>⏱ @((int)Math.Ceiling(left)) s</span>
                 <div class="timer-track"><div class="timer-fill" style="width:@FormatTime.Pct(100.0 * left / ql)%"></div></div>
             </div>
@@ -55,14 +55,14 @@
         <article class="card">
             <span class="tag">@q.Category</span>
             <h1 class="q-text">@q.Text</h1>
-            <QuestionMedia Code="@q.Code" Image="@q.ImageUrl" Alt="Picture for the question" />
+            <QuestionMedia Code="@q.Code" Images="@q.Images" Alt="@T["pic.question"]" />
 
             @if (_s.Mode == StudyMode.Flashcards)
             {
                 @if (!_revealed && !item.IsAnswered)
                 {
                     <div class="actions">
-                        <button type="button" class="btn primary big" @onclick="Reveal">Show answer</button>
+                        <button type="button" class="btn primary big" @onclick="Reveal">@T["play.showAnswer"]</button>
                     </div>
                 }
                 else
@@ -70,14 +70,11 @@
                     <div class="answer-panel">
                         @if (item.Outcome == Outcome.TimedOut)
                         {
-                            <div class="verdict timeout">⏱ Time's up</div>
+                            <div class="verdict timeout">⏱ @T["verdict.timeUp"]</div>
                         }
-                        <div class="answer-label">Answer</div>
+                        <div class="answer-label">@T["play.answer"]</div>
                         <div class="answer-text">@q.AnswerText</div>
-                        @if (q.AnswerImageUrl is not null)
-                        {
-                            <img class="media" src="@q.AnswerImageUrl" alt="Picture for the answer" />
-                        }
+                        <QuestionMedia Images="@q.AnswerImages" Alt="@T["pic.answer"]" />
                         @if (q.Explanation is not null)
                         {
                             <p class="explanation">@q.Explanation</p>
@@ -87,14 +84,14 @@
                     @if (item.IsAnswered)
                     {
                         <div class="actions">
-                            <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? "Finish" : "Next")</button>
+                            <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? T["play.finish"] : T["play.next"])</button>
                         </div>
                     }
                     else
                     {
                         <div class="actions grade">
-                            <button type="button" class="btn bad big" @onclick="() => Grade(false)">✘ Missed it</button>
-                            <button type="button" class="btn good big" @onclick="() => Grade(true)">✔ Got it</button>
+                            <button type="button" class="btn bad big" @onclick="() => Grade(false)">✘ @T["play.missedIt"]</button>
+                            <button type="button" class="btn good big" @onclick="() => Grade(true)">✔ @T["play.gotIt"]</button>
                         </div>
                     }
                 }
@@ -103,7 +100,7 @@
             {
                 @if (q.IsMultiAnswer && !item.IsAnswered)
                 {
-                    <p class="hint">Select all that apply.</p>
+                    <p class="hint">@T["play.selectAll"]</p>
                 }
 
                 <ul class="choices">
@@ -125,16 +122,16 @@
                                     }
                                     @if (c.ImageUrl is not null)
                                     {
-                                        <img class="choice-img" src="@c.ImageUrl" alt="@($"Picture for choice {(char)('A' + pos)}")" />
+                                        <img class="choice-img" src="@c.ImageUrl" alt="@T.F("pic.choice", (char)('A' + pos))" />
                                     }
                                 </span>
                                 @if (feedback && c.IsCorrect)
                                 {
-                                    <span class="mark" aria-label="Correct answer">✔</span>
+                                    <span class="mark" aria-label="@T["play.correctMark"]">✔</span>
                                 }
                                 else if (feedback && picked)
                                 {
-                                    <span class="mark" aria-label="Your wrong answer">✘</span>
+                                    <span class="mark" aria-label="@T["play.wrongMark"]">✘</span>
                                 }
                             </button>
                         </li>
@@ -147,19 +144,16 @@
                         <div class="verdict">@Verdict(item)</div>
                         @if (item.Outcome != Outcome.Correct)
                         {
-                            <div>Correct answer: <span class="answer-text">@q.AnswerText</span></div>
+                            <div>@T["play.correctAnswer"] <span class="answer-text">@q.AnswerText</span></div>
                         }
-                        @if (q.AnswerImageUrl is not null)
-                        {
-                            <img class="media" src="@q.AnswerImageUrl" alt="Picture for the answer" />
-                        }
+                        <QuestionMedia Images="@q.AnswerImages" Alt="@T["pic.answer"]" />
                         @if (q.Explanation is not null)
                         {
                             <p class="explanation">@q.Explanation</p>
                         }
                     </div>
                     <div class="actions">
-                        <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? "Finish" : "Next")</button>
+                        <button type="button" class="btn primary big" @onclick="Advance">@(isLast ? T["play.finish"] : T["play.next"])</button>
                     </div>
                 }
                 else
@@ -167,13 +161,13 @@
                     <div class="actions">
                         @if (_s.Mode == StudyMode.Quiz)
                         {
-                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">@(isLast ? "Finish" : "Next")</button>
+                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">@(isLast ? T["play.finish"] : T["play.next"])</button>
                         }
                         else if (q.IsMultiAnswer)
                         {
-                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">Check answer</button>
+                            <button type="button" class="btn primary big" disabled="@(_picked.Count == 0)" @onclick="Submit">@T["play.check"]</button>
                         }
-                        <button type="button" class="btn" @onclick="SkipQuestion">Skip</button>
+                        <button type="button" class="btn" @onclick="SkipQuestion">@T["play.skip"]</button>
                     </div>
                 }
             }
@@ -196,9 +190,9 @@
 
     private string ModeLabel => _s?.Mode switch
     {
-        StudyMode.Flashcards => "Flash cards",
-        StudyMode.Practice => "Practice",
-        _ => "Quiz",
+        StudyMode.Flashcards => T["mode.flashcards"],
+        StudyMode.Practice => T["mode.practice"],
+        _ => T["mode.quiz"],
     };
 
     protected override void OnInitialized()
@@ -399,16 +393,17 @@
         _ => "no",
     };
 
-    private static string Verdict(SessionItem item) => item.Outcome switch
+    private string Verdict(SessionItem item) => item.Outcome switch
     {
-        Outcome.Correct => "Correct!",
-        Outcome.TimedOut => "⏱ Time's up",
-        Outcome.Skipped => "Skipped",
-        _ => "Not quite",
+        Outcome.Correct => T["verdict.correct"],
+        Outcome.TimedOut => "⏱ " + T["verdict.timeUp"],
+        Outcome.Skipped => T["verdict.skipped"],
+        _ => T["verdict.wrong"],
     };
 
-    public void Dispose()
+    public override void Dispose()
     {
+        base.Dispose();
         _cts?.Cancel();
         _cts?.Dispose();
     }

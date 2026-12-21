@@ -1,6 +1,7 @@
 @page "/not-found"
 @layout MainLayout
+@inherits LocalizedComponent
 
-<PageTitle>Not found · Quiz Trainer</PageTitle>
-<h1>Page not found</h1>
-<p>That page does not exist. <a href="">Back to the start</a>.</p>
+<PageTitle>@T["notFound.title"] · Quiz Trainer</PageTitle>
+<h1>@T["notFound.title"]</h1>
+<p>@T.Html("notFound.text")</p>

@@ -1,4 +1,5 @@
 @page "/"
+@inherits LocalizedComponent
 @inject AppState State
 @inject NavigationManager Nav
 @inject HttpClient Http
@@ -6,48 +7,44 @@
 <PageTitle>Quiz Trainer</PageTitle>
 
 <h1>Quiz Trainer</h1>
-<p class="lead">
-    Load a question set and practise with flash cards, multiple choice or a quiz.
-    A set is a <code>.zip</code> holding a <code>quiz.json</code> and any pictures it uses.
-    <a href="format">See the file format</a>.
-</p>
+<p class="lead">@T.Html("home.lead")</p>
 
 <section class="panel" aria-labelledby="load-h">
-    <h2 id="load-h">1. Load a question set</h2>
+    <h2 id="load-h">@T["home.load.heading"]</h2>
 
     <label class="dropzone @(_busy ? "busy" : "")">
         @* @key re-creates the input after every attempt so choosing the same file twice still fires. *@
         <InputFile @key="_inputKey" OnChange="OnFileSelected" accept=".zip,.json,application/zip,application/json" />
-        <span class="dz-title">@(_busy ? "Reading…" : "Drop a .zip here, or click to choose a file")</span>
-        <span class="dz-sub">quiz.json plus an optional images folder. A bare .json file works too (without pictures).</span>
+        <span class="dz-title">@(_busy ? T["home.drop.busy"] : T["home.drop.title"])</span>
+        <span class="dz-sub">@T["home.drop.sub"]</span>
     </label>
 
     <form class="url-load" @onsubmit="LoadTypedUrlAsync">
-        <label class="label" for="zip-url">Or load it from a web address</label>
+        <label class="label" for="zip-url">@T["home.url.label"]</label>
         <input id="zip-url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
                placeholder="https://example.com/my-set.zip" @bind="_url" />
-        <button type="submit" class="btn" disabled="@_busy">Load</button>
+        <button type="submit" class="btn" disabled="@_busy">@T["home.url.button"]</button>
     </form>
 
-    <div class="samples">
-        <span class="muted">Or try a sample:</span>
-        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("gof-patterns.zip")'>GoF design patterns</button>
-        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("lotr.zip")'>The Lord of the Rings</button>
-        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-dagsommerfugle.zip")'>Danske dagsommerfugle</button>
-        <button type="button" class="btn" disabled="@_busy" @onclick='() => LoadSampleAsync("danske-traeer-og-buske.zip")'>Danske træer og buske</button>
-        <span class="muted small">
-            (download:
-            <a href="samples/gof-patterns.zip" download>GoF</a>,
-            <a href="samples/lotr.zip" download>LOTR</a>,
-            <a href="samples/danske-dagsommerfugle.zip" download>Dagsommerfugle, 9 MB</a>,
-            <a href="samples/danske-traeer-og-buske.zip" download>Træer og buske, 12 MB</a>)
-        </span>
-    </div>
+    @if (State.Samples is { Count: > 0 } samples)
+    {
+        var chosen = ChosenSample(samples);
+        <div class="samples">
+            <label class="label" for="sample">@T["home.samples.label"]</label>
+            <select id="sample" value="@chosen" disabled="@_busy" @onchange="OnSampleChosen">
+                <option value="">@T["home.samples.choose"]</option>
+                @for (var i = 0; i < samples.Count; i++)
+                {
+                    <option value="@i">@samples[i].Name</option>
+                }
+            </select>
+        </div>
+    }
 
     @if (_errors.Count > 0)
     {
         <div class="alert error" role="alert">
-            <strong>This file could not be loaded.</strong>
+            <strong>@T["home.error.title"]</strong>
             <ul>
                 @foreach (var e in _errors)
                 {
@@ -65,7 +62,7 @@
     var toPlay = Opt.QuestionCount is { } limit && limit < eligible ? limit : eligible;
 
     <section class="panel" aria-labelledby="set-h">
-        <h2 id="set-h">2. Choose how to study</h2>
+        <h2 id="set-h">@T["home.study.heading"]</h2>
 
         <div class="set-card">
             <div>
@@ -77,13 +74,14 @@
                 <div class="muted small">@MetaLine(set)</div>
                 @if (set.Timer is { } timer)
                 {
-                    <div class="small timer-note">⏱ This set has a timer: @TimerText(timer)</div>
+                    <div class="small timer-note">⏱ @T.F("home.timer.note", TimerText(timer))</div>
                 }
                 @if (State.SourceUrl is { } source)
                 {
                     <div class="muted small">
-                        Loaded from @source.Host ·
-                        <a href="@QuizUrl.PageLink(Nav.BaseUri, source)">link that opens this set</a>
+                        @T.F("home.source", source.Host) ·
+                        <a href="@QuizUrl.PageLink(Nav.BaseUri, source)">@T["home.source.link"]</a> ·
+                        <a href="@source.AbsoluteUri" download>@T["home.source.download"]</a>
                     </div>
                 }
             </div>
@@ -92,7 +90,7 @@
         @if (State.LoadWarnings.Count > 0)
         {
             <details class="alert warn">
-                <summary>@State.LoadWarnings.Count warning@(State.LoadWarnings.Count == 1 ? "" : "s") while loading</summary>
+                <summary>@T.N("home.warnings", State.LoadWarnings.Count)</summary>
                 <ul>
                     @foreach (var w in State.LoadWarnings)
                     {
@@ -103,24 +101,24 @@
         }
 
         <div class="field">
-            <div class="label" id="mode-label">Mode</div>
+            <div class="label" id="mode-label">@T["home.mode"]</div>
             <div class="segmented" role="group" aria-labelledby="mode-label">
                 <button type="button" class="seg @(Opt.Mode == StudyMode.Flashcards ? "active" : "")"
                         aria-pressed="@(Opt.Mode == StudyMode.Flashcards ? "true" : "false")"
                         @onclick="() => SetMode(StudyMode.Flashcards)">
-                    <strong>Flash cards</strong><span>flip and grade yourself</span>
+                    <strong>@T["mode.flashcards"]</strong><span>@T["mode.flashcards.hint"]</span>
                 </button>
                 <button type="button" class="seg @(Opt.Mode == StudyMode.Practice ? "active" : "")"
                         aria-pressed="@(Opt.Mode == StudyMode.Practice ? "true" : "false")"
                         disabled="@(set.ChoiceQuestionCount == 0)"
                         @onclick="() => SetMode(StudyMode.Practice)">
-                    <strong>Practice</strong><span>multiple choice, instant feedback</span>
+                    <strong>@T["mode.practice"]</strong><span>@T["mode.practice.hint"]</span>
                 </button>
                 <button type="button" class="seg @(Opt.Mode == StudyMode.Quiz ? "active" : "")"
                         aria-pressed="@(Opt.Mode == StudyMode.Quiz ? "true" : "false")"
                         disabled="@(set.ChoiceQuestionCount == 0)"
                         @onclick="() => SetMode(StudyMode.Quiz)">
-                    <strong>Quiz</strong><span>multiple choice, score at the end</span>
+                    <strong>@T["mode.quiz"]</strong><span>@T["mode.quiz.hint"]</span>
                 </button>
             </div>
         </div>
@@ -128,7 +126,7 @@
         @if (categories.Count > 1)
         {
             <div class="field">
-                <div class="label" id="cat-label">Categories <span class="muted small">(none selected = all)</span></div>
+                <div class="label" id="cat-label">@T["home.categories"] <span class="muted small">@T["home.categories.hint"]</span></div>
                 <div class="chips" role="group" aria-labelledby="cat-label">
                     @foreach (var c in categories)
                     {
@@ -141,9 +139,9 @@
         }
 
         <div class="field row">
-            <label class="label" for="count">Number of questions</label>
+            <label class="label" for="count">@T["home.count"]</label>
             <select id="count" value="@(Opt.QuestionCount ?? 0)" @onchange="OnCountChanged">
-                <option value="0">All (@eligible)</option>
+                <option value="0">@T.F("home.count.all", eligible)</option>
                 @foreach (var n in CountChoices(eligible))
                 {
                     <option value="@n">@n</option>
@@ -152,24 +150,24 @@
         </div>
 
         <div class="field checks">
-            <label><input type="checkbox" checked="@Opt.ShuffleQuestions" @onchange="e => Opt.ShuffleQuestions = (bool)e.Value!" /> Random question order</label>
+            <label><input type="checkbox" checked="@Opt.ShuffleQuestions" @onchange="e => Opt.ShuffleQuestions = (bool)e.Value!" /> @T["home.shuffleQuestions"]</label>
             @if (Opt.Mode != StudyMode.Flashcards)
             {
-                <label><input type="checkbox" checked="@Opt.ShuffleChoices" @onchange="e => Opt.ShuffleChoices = (bool)e.Value!" /> Shuffle the answer choices</label>
+                <label><input type="checkbox" checked="@Opt.ShuffleChoices" @onchange="e => Opt.ShuffleChoices = (bool)e.Value!" /> @T["home.shuffleChoices"]</label>
             }
             @if (set.Timer is { } t)
             {
-                <label><input type="checkbox" checked="@Opt.UseTimer" @onchange="e => Opt.UseTimer = (bool)e.Value!" /> Use the set's timer (@TimerText(t))</label>
+                <label><input type="checkbox" checked="@Opt.UseTimer" @onchange="e => Opt.UseTimer = (bool)e.Value!" /> @T.F("home.useTimer", TimerText(t))</label>
             }
         </div>
 
         <div class="actions">
             <button type="button" class="btn primary big" disabled="@(eligible == 0)" @onclick="Start">
-                Start (@toPlay question@(toPlay == 1 ? "" : "s"))
+                @T.N("home.start", toPlay)
             </button>
             @if (eligible == 0)
             {
-                <span class="muted">No questions match these options.</span>
+                <span class="muted">@T["home.noMatch"]</span>
             }
         </div>
     </section>
@@ -188,6 +186,18 @@
     /// <summary>Opened as <c>?zip=address</c>: load that set right away.</summary>
     protected override async Task OnInitializedAsync()
     {
+        var samples = State.Samples is null ? LoadSamplesAsync() : Task.CompletedTask;
+        await OpenFromAddressAsync();
+        await samples;
+    }
+
+    private async Task LoadSamplesAsync()
+    {
+        State.Samples = await SampleList.LoadAsync(Http, Nav.BaseUri);
+    }
+
+    private async Task OpenFromAddressAsync()
+    {
         if (QuizUrl.FromPage(Nav.Uri) is not { } zip) return;
 
         // Coming back from a session keeps the set and the chosen options.
@@ -202,11 +212,14 @@
         if (_busy) return;
         if (QuizUrl.Parse(_url, Nav.BaseUri) is not { } uri)
         {
-            _errors = [string.IsNullOrWhiteSpace(_url) ? "Type the web address of a .zip file first." : $"\"{_url}\" is not a web address."];
+            _errors = [string.IsNullOrWhiteSpace(_url) ? T["home.url.empty"] : T.F("home.url.invalid", _url)];
             return;
         }
-        await LoadAsync(QuizUrl.FileName(uri), () => QuizUrl.DownloadAsync(Http, uri, MaxUploadBytes), uri);
+        await LoadFromAsync(uri);
     }
+
+    private Task LoadFromAsync(Uri uri) =>
+        LoadAsync(QuizUrl.FileName(uri), () => QuizUrl.DownloadAsync(Http, uri, MaxUploadBytes, T), uri);
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
@@ -220,8 +233,19 @@
         });
     }
 
-    private Task LoadSampleAsync(string fileName) =>
-        LoadAsync(fileName, () => Http.GetByteArrayAsync($"samples/{fileName}"));
+    private async Task OnSampleChosen(ChangeEventArgs e)
+    {
+        if (State.Samples is { } samples && int.TryParse(e.Value?.ToString(), out var i) && i >= 0 && i < samples.Count)
+            await LoadFromAsync(samples[i].Url);
+    }
+
+    /// <summary>The list position of the loaded set when it is a sample, as the dropdown's value.</summary>
+    private string ChosenSample(IReadOnlyList<Sample> samples)
+    {
+        for (var i = 0; i < samples.Count; i++)
+            if (State.Set is not null && samples[i].Url == State.SourceUrl) return i.ToString();
+        return "";
+    }
 
     private async Task LoadAsync(string name, Func<Task<byte[]>> read, Uri? source = null)
     {
@@ -233,7 +257,7 @@
         try
         {
             var bytes = await read();
-            var result = QuizSetLoader.Load(bytes, name);
+            var result = QuizSetLoader.Load(bytes, name, T);
             if (result.Success)
                 State.SetLoaded(result.Set!, name, source);
             else
@@ -241,7 +265,7 @@
         }
         catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException)
         {
-            _errors = [$"Could not read \"{name}\": {ex.Message}"];
+            _errors = [T.F("home.readFailed", name, ex.Message)];
         }
         finally
         {
@@ -275,21 +299,21 @@
     private static IEnumerable<int> CountChoices(int eligible) =>
         new[] { 5, 10, 15, 20, 30, 50, 100 }.Where(n => n < eligible);
 
-    private static string MetaLine(QuizSet set)
+    private string MetaLine(QuizSet set)
     {
         var parts = new List<string>
         {
-            $"{set.Questions.Count} question{(set.Questions.Count == 1 ? "" : "s")}",
-            $"{set.ChoiceQuestionCount} with multiple choice",
+            T.N("meta.questions", set.Questions.Count),
+            T.F("meta.choices", set.ChoiceQuestionCount),
         };
-        if (set.Author is not null) parts.Add($"by {set.Author}");
-        if (set.Version is not null) parts.Add($"v{set.Version}");
+        if (set.Author is not null) parts.Add(T.F("meta.author", set.Author));
+        if (set.Version is not null) parts.Add(T.F("meta.version", set.Version));
         return string.Join(" · ", parts);
     }
 
-    private static string TimerText(TimerConfig t) => t.Mode == TimerMode.PerQuestion
-        ? $"{t.Seconds} s per question"
-        : $"{FormatTime.Clock(t.Seconds)} for the whole session";
+    private string TimerText(TimerConfig t) => t.Mode == TimerMode.PerQuestion
+        ? T.F("timer.perQuestion", t.Seconds)
+        : T.F("timer.total", FormatTime.Clock(t.Seconds));
 
     private void Start()
     {

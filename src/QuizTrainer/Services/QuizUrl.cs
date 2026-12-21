@@ -23,8 +23,14 @@ public static class QuizUrl
     }
 
     /// <summary>The address that opens the app with <paramref name="zip"/> loaded.</summary>
-    public static string PageLink(string baseUri, Uri zip) =>
-        $"{baseUri}?{Parameter}={Uri.EscapeDataString(zip.AbsoluteUri)}";
+    /// A file under the app itself is linked by its relative path (?zip=samples/x.zip), which also works on a copy of the app elsewhere.
+    public static string PageLink(string baseUri, Uri zip)
+    {
+        var value = zip.AbsoluteUri.StartsWith(baseUri, StringComparison.OrdinalIgnoreCase) && zip.AbsoluteUri.Length > baseUri.Length
+            ? zip.AbsoluteUri[baseUri.Length..]
+            : zip.AbsoluteUri;
+        return $"{baseUri}?{Parameter}={Uri.EscapeDataString(value)}";
+    }
 
     /// <summary>
     /// Accepts a full address, one without "https://", or a path relative to the app ("samples/lotr.zip").
@@ -73,8 +79,9 @@ public static class QuizUrl
     }
 
     /// <summary>Downloads the file. Throws <see cref="IOException"/> with a message meant for the user.</summary>
-    public static async Task<byte[]> DownloadAsync(HttpClient http, Uri uri, long maxBytes)
+    public static async Task<byte[]> DownloadAsync(HttpClient http, Uri uri, long maxBytes, Texts? texts = null)
     {
+        var t = texts ?? Texts.English;
         HttpResponseMessage response;
         try
         {
@@ -83,18 +90,16 @@ public static class QuizUrl
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             // The browser hides the reason, so name the likely ones.
-            throw new IOException(
-                $"No answer from {uri.Host}. The address may be wrong, you may be offline, or the site does not allow other web pages to fetch its files (CORS). " +
-                "If the link works in a new browser tab, download the file there and drop it on the page instead.", ex);
+            throw new IOException(t.F("url.noAnswer", uri.Host), ex);
         }
 
         using (response)
         {
             if (!response.IsSuccessStatusCode)
-                throw new IOException($"{uri.Host} answered {(int)response.StatusCode}{(response.StatusCode == System.Net.HttpStatusCode.NotFound ? " (file not found)" : "")}.");
+                throw new IOException(t.F(response.StatusCode == System.Net.HttpStatusCode.NotFound ? "url.notFound" : "url.status", uri.Host, (int)response.StatusCode));
             if (response.Content.Headers.ContentType?.MediaType == "text/html")
-                throw new IOException("The address leads to a web page, not to a file. Use the direct link to the .zip.");
-            if (response.Content.Headers.ContentLength > maxBytes) throw TooBig(maxBytes);
+                throw new IOException(t["url.webPage"]);
+            if (response.Content.Headers.ContentLength > maxBytes) throw TooBig(maxBytes, t);
 
             try
             {
@@ -104,17 +109,17 @@ public static class QuizUrl
                 int n;
                 while ((n = await stream.ReadAsync(chunk)) > 0)
                 {
-                    if (buffer.Length + n > maxBytes) throw TooBig(maxBytes);
+                    if (buffer.Length + n > maxBytes) throw TooBig(maxBytes, t);
                     buffer.Write(chunk, 0, n);
                 }
                 return buffer.ToArray();
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                throw new IOException($"The download from {uri.Host} was interrupted. Try again.", ex);
+                throw new IOException(t.F("url.interrupted", uri.Host), ex);
             }
         }
     }
 
-    private static IOException TooBig(long maxBytes) => new($"The file is larger than {maxBytes / (1024 * 1024)} MB.");
+    private static IOException TooBig(long maxBytes, Texts t) => new(t.F("url.tooBig", maxBytes / (1024 * 1024)));
 }

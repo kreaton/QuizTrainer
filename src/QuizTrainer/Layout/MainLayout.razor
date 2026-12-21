@@ -1,13 +1,25 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject Texts T
+@inject IJSRuntime JS
 
 <div class="shell">
     <header class="topbar">
         <NavLink class="brand" href="" Match="NavLinkMatch.All">
             <span class="brand-mark" aria-hidden="true">Q</span> Quiz Trainer
         </NavLink>
-        <nav aria-label="Main">
-            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
-            <NavLink href="format">File format</NavLink>
+        <nav aria-label="@T["nav.main"]">
+            <NavLink href="" Match="NavLinkMatch.All">@T["nav.home"]</NavLink>
+            <NavLink href="format">@T["nav.format"]</NavLink>
+            @if (Texts.Languages.Count > 1)
+            {
+                <select class="lang" aria-label="@T["lang.label"]" value="@T.Language" @onchange="ChangeLanguage">
+                    @foreach (var l in Texts.Languages)
+                    {
+                        <option value="@l.Code" lang="@l.Code">@l.Name</option>
+                    }
+                </select>
+            }
         </nav>
     </header>
 
@@ -16,7 +28,28 @@
     </main>
 
     <footer class="footer">
-        Runs entirely in your browser. Your question files are never uploaded anywhere.
-        <div class="build">Made with love 💛 <a href="https://github.com/kreaton" target="_blank" rel="noopener">(c) 2026 Per Hejndorf, Kreaton</a> – @BuildInfo.Display · <a href="https://github.com/kreaton/QuizTrainer">GitHub</a> · <a class="coffee" href="https://www.buymeacoffee.com/phejndorf" target="_blank" rel="noopener"><img src="bmc-logo.svg" alt="" />Buy me a coffee</a></div>
+        @T["footer.private"]
+        <div class="build">@T["footer.love"] <a href="https://github.com/kreaton" target="_blank" rel="noopener">(c) 2026 Per Hejndorf, Kreaton</a> – @BuildInfo.Display · <a href="https://github.com/kreaton/QuizTrainer">GitHub</a> · <a class="coffee" href="https://www.buymeacoffee.com/phejndorf" target="_blank" rel="noopener"><img src="bmc-logo.svg" alt="" />@T["footer.coffee"]</a></div>
     </footer>
 </div>
+
+@code {
+    protected override void OnInitialized() => T.Changed += OnLanguageChanged;
+
+    private void OnLanguageChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task ChangeLanguage(ChangeEventArgs e)
+    {
+        T.Use(e.Value?.ToString());
+        try
+        {
+            await JS.InvokeVoidAsync("quizTrainer.saveLanguage", T.Language);
+        }
+        catch (JSException)
+        {
+            // The choice still applies until the page is reloaded.
+        }
+    }
+
+    public void Dispose() => T.Changed -= OnLanguageChanged;
+}

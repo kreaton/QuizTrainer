@@ -1,97 +1,55 @@
 @page "/format"
+@inherits LocalizedComponent
 @inject NavigationManager Nav
 
-<PageTitle>File format · Quiz Trainer</PageTitle>
+<PageTitle>@T["format.title"] · Quiz Trainer</PageTitle>
 
-<h1>Question set format</h1>
-<p class="lead">
-    A question set is a folder you zip. Put a file called <code>quiz.json</code> in it, plus any pictures
-    (for example in an <code>images</code> folder). Upload the zip on the home page.
-</p>
+<h1>@T["format.heading"]</h1>
+<p class="lead">@T.Html("format.lead")</p>
 
 <section class="panel">
-    <h2>Folder layout</h2>
+    <h2>@T["format.layout.heading"]</h2>
     <pre class="code"><code>my-set/
   quiz.json
   images/
     diagram.png
     map.svg</code></pre>
-    <p>
-        Zip the <em>contents</em> or the folder itself, both work. On Windows: right-click the folder, <em>Send to → Compressed (zipped) folder</em>,
-        or run <code>Compress-Archive -Path my-set\* -DestinationPath my-set.zip</code> in PowerShell.
-        Image paths are written relative to <code>quiz.json</code>. Supported pictures: png, jpg, gif, webp, svg, bmp, avif.
-    </p>
-    <p>
-        To share a set, put the zip on the web and add its address to this app's address:
-        <code>@(Nav.BaseUri)?zip=https://example.com/my-set.zip</code>.
-        The site must allow other pages to read its files (CORS). GitHub Pages and public GitHub repositories do.
-    </p>
+    <p>@T.Html("format.layout.zip")</p>
+    <p>@T.Html("format.layout.share", Nav.BaseUri)</p>
 </section>
 
 <section class="panel">
-    <h2>Example</h2>
-    <pre class="code"><code>@Example</code></pre>
+    <h2>@T["format.example.heading"]</h2>
+    <pre class="code"><code>@T["format.example"]</code></pre>
 </section>
 
 <section class="panel">
-    <h2>Reference</h2>
-    <h3>Top level</h3>
+    <h2>@T["format.ref.heading"]</h2>
+    <h3>@T["format.ref.top"]</h3>
     <ul class="ref">
-        <li><code>title</code> (recommended), <code>description</code>, <code>author</code>, <code>version</code>: shown on the start screen.</li>
-        <li><code>timer</code> (optional): <code>{ "mode": "perQuestion" | "total", "seconds": 30 }</code>.
-            Leave it out for an untimed set. When present, the learner can still switch it off before starting.</li>
-        <li><code>settings</code> (optional): <code>shuffleQuestions</code> and <code>shuffleChoices</code> (default true), <code>passPercent</code> (1 to 100; shows Passed / Not passed on the results).</li>
-        <li><code>questions</code>: the list.</li>
+        @foreach (var key in TopLevel)
+        {
+            <li>@T.Html(key)</li>
+        }
     </ul>
-    <h3>Each question</h3>
+    <h3>@T["format.ref.each"]</h3>
     <ul class="ref">
-        <li><code>question</code> (required): the prompt.</li>
-        <li><code>answer</code>: text, or a list of texts. With <code>choices</code> it names the right choice(s) by their text (case ignored). Without <code>choices</code> it is the back of the flash card.</li>
-        <li><code>choices</code> (optional): a list of texts, or objects <code>{ "text": "...", "image": "...", "correct": true }</code>. Several correct choices make it a "select all that apply" question.
-            Questions without choices appear only in flash card mode.</li>
-        <li><code>image</code>, <code>answerImage</code>: pictures shown with the question / the answer.</li>
-        <li><code>code</code>: a code snippet shown in a monospace block.</li>
-        <li><code>explanation</code>: shown after answering.</li>
-        <li><code>category</code>: groups questions; you can filter by category and see scores per category.</li>
-        <li><code>timeSeconds</code>: overrides the per-question timer for this question (only with a <code>perQuestion</code> timer).</li>
-        <li><code>fixedOrder</code>: true keeps the choices in written order (for "All of the above" style choices).</li>
+        @foreach (var key in EachQuestion)
+        {
+            <li>@T.Html(key)</li>
+        }
     </ul>
-    <p class="muted small">
-        The file may contain comments (<code>// like this</code>) and trailing commas. Editors such as VS Code can validate and
-        auto-complete it with <code>quizset.schema.json</code> from the project's <code>docs</code> folder.
-    </p>
+    <p class="muted small">@T.Html("format.ref.comments")</p>
 </section>
 
 @code {
-    private const string Example = """
-        {
-          "title": "Capitals",
-          "description": "A tiny example set",
-          "timer": { "mode": "perQuestion", "seconds": 20 },
-          "settings": { "passPercent": 70 },
-          "questions": [
-            {
-              "question": "What is the capital of Denmark?",
-              "choices": ["Copenhagen", "Aarhus", "Odense", "Aalborg"],
-              "answer": "Copenhagen",
-              "category": "Europe",
-              "explanation": "Copenhagen is on the island of Zealand."
-            },
-            {
-              "question": "Which of these flags is Denmark's?",
-              "image": "images/flags.svg",
-              "choices": [
-                { "text": "Top left", "correct": true },
-                { "text": "Top right" },
-                { "text": "Bottom left" }
-              ]
-            },
-            {
-              "question": "Name the longest river in Europe.",
-              "answer": "The Volga",
-              "timeSeconds": 40
-            }
-          ]
-        }
-        """;
+    private static readonly string[] TopLevel =
+        ["format.ref.title", "format.ref.timer", "format.ref.settings", "format.ref.questions"];
+
+    private static readonly string[] EachQuestion =
+    [
+        "format.ref.question", "format.ref.answer", "format.ref.choices", "format.ref.image",
+        "format.ref.pictures", "format.ref.code", "format.ref.explanation", "format.ref.category",
+        "format.ref.timeSeconds", "format.ref.fixedOrder",
+    ];
 }

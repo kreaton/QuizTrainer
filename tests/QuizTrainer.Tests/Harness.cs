@@ -39,6 +39,9 @@ public static class Harness
     {
         if (args.Contains("snap")) { await Snap(); return 0; }
         LoaderTests();
+        PictureTests();
+        TextTests();
+        SampleListTests();
         SessionTests();
         await ComponentTests();
         Console.WriteLine($"\n{_pass} checks passed, {_fail} failed");
@@ -100,7 +103,7 @@ public static class Harness
 
         var trees = LoadSample("danske-traeer-og-buske.zip");
         Check(trees.Success && trees.Warnings.Count == 0, "trees load: " + string.Join("; ", trees.Errors.Concat(trees.Warnings)));
-        Check(trees.Set!.Questions.Count == 127 && trees.Set.Questions.Count(q => q.ImageUrl is not null) == 117, "trees question and picture count");
+        Check(trees.Set!.Questions.Count == 143 && trees.Set.Questions.Count(q => q.ImageUrl is not null) == 133 && trees.Set.Questions.Count(q => q.Images.Count > 1 && q.Images.All(p => p.Caption is not null)) == 16, "trees question and picture count");
 
         var fly = LoadSample("danske-dagsommerfugle.zip");
         Check(fly.Success, "butterflies load: " + string.Join("; ", fly.Errors));
@@ -374,17 +377,192 @@ public static class Harness
         Check(lotrSession.TotalTimeLimit == 900 && lotrSession.QuestionTimeLimit(lotrSession.Current) is null, "total timer");
     }
 
+    // ------------------------------------------------------------------ pictures
+    static void PictureTests()
+    {
+        Section("Several pictures per question");
+        byte[] a = [1], b = [2], c = [3];
+        LoadResult Load(string question, params (string, byte[])[] files) =>
+            QuizSetLoader.Load(Zip([("quiz.json", U($$"""{"title":"P","questions":[{{question}}]}""")), .. files]), "p.zip");
+        var imgs = new[] { ("images/a.png", a), ("images/b.png", b), ("images/c.png", c) };
+
+        var one = Load("""{"question":"Q","image":"images/a.png","answer":"A"}""", imgs);
+        Check(one.Success && one.Set!.Questions[0].Images is [{ Url: "data:image/png;base64,AQ==", Caption: null }], "a single path still works");
+
+        var list = Load("""{"question":"Q","image":["images/a.png",{"image":"images/b.png","caption":" Bark "}],"images":"images/c.png","answer":"A"}""", imgs);
+        var q = list.Set?.Questions[0];
+        Check(list.Success && list.Warnings.Count == 0 && q!.Images.Count == 3 && q.Images[1].Caption == "Bark" && q.Images[2].Url.EndsWith("Aw=="),
+            "a list, an object with a caption, and image + images together, in order: " + string.Join(";", list.Errors.Concat(list.Warnings)));
+
+        var answer = Load("""{"question":"Q","answer":"A","answerImage":{"image":"images/a.png","caption":"Upper side"},"answerImages":["images/b.png"]}""", imgs);
+        Check(answer.Success && answer.Set!.Questions[0].AnswerImages.Select(p => p.Caption).SequenceEqual(["Upper side", null]), "answer pictures with captions");
+
+        var gaps = Load("""{"question":"Q","answer":"A","images":["images/a.png","images/missing.png",{"caption":"no path"}]}""", imgs);
+        Check(gaps.Success && gaps.Set!.Questions[0].Images.Count == 1 && HasMsg(gaps.Warnings, "image 2") && HasMsg(gaps.Warnings, "missing.png") && HasMsg(gaps.Warnings, "without \"image\""),
+            "unusable pictures are left out with a warning naming them: " + string.Join(" | ", gaps.Warnings));
+
+        var tooMany = Load($$"""{"question":"Q","answer":"A","images":[{{string.Join(",", Enumerable.Repeat("\"images/a.png\"", 14))}}]}""", imgs);
+        Check(tooMany.Success && tooMany.Set!.Questions[0].Images.Count == QuizSetLoader.MaxPicturesPerQuestion && HasMsg(tooMany.Warnings, "more than 12 pictures"), "at most 12 pictures");
+
+        var bad = Load("""{"question":"Q","answer":"A","images":[42]}""");
+        Check(!bad.Success && HasMsg(bad.Errors, "A picture must be a path"), "a number is not a picture: " + string.Join(";", bad.Errors));
+
+        var bare = QuizSetLoader.Load(U("""{"questions":[{"question":"Q","answer":"A","images":["x.png","y.png"]}]}"""), "b.json");
+        Check(bare.Success && bare.Set!.Questions[0].Images.Count == 0 && bare.Warnings.Count(w => w.Contains("bare .json")) == 2, "a bare .json ignores every picture");
+    }
+
+    // ------------------------------------------------------------- languages
+    static void TextTests()
+    {
+        Section("Interface languages");
+        Check(Texts.Languages.Select(l => l.Code).SequenceEqual(["en", "da"]) && Texts.Languages[1].Name == "Dansk", "English and Danish, English first: " + string.Join(",", Texts.Languages));
+        var en = Texts.Keys("en").ToHashSet();
+        foreach (var l in Texts.Languages.Skip(1))
+        {
+            var keys = Texts.Keys(l.Code).ToHashSet();
+            Check(keys.SetEquals(en), $"{l.Code}.json has the same texts as en.json; missing: {string.Join(", ", en.Except(keys))}; extra: {string.Join(", ", keys.Except(en))}");
+        }
+
+        // every key the code asks for exists in en.json
+        var src = Path.Combine(RepoRoot, "src", "QuizTrainer");
+        var code = string.Join("\n", Directory.EnumerateFiles(src, "*.*", SearchOption.AllDirectories)
+            .Where(p => (p.EndsWith(".razor") || p.EndsWith(".cs")) && !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Select(File.ReadAllText));
+        var used = System.Text.RegularExpressions.Regex.Matches(code, @"\b[Tt](?:\.(F|N|Html))?[\[(]\s*""([a-zA-Z]+\.[a-zA-Z.]+)""")
+            .Select(m => (plural: m.Groups[1].Value == "N", key: m.Groups[2].Value)).Distinct().ToList();
+        var keysInArrays = System.Text.RegularExpressions.Regex.Matches(code, @"""(format\.ref\.[a-zA-Z]+)""").Select(m => (plural: false, key: m.Groups[1].Value));
+        var missing = used.Concat(keysInArrays).Where(u => u.plural ? !en.Contains(u.key + ".one") || !en.Contains(u.key + ".other") : !en.Contains(u.key)).Select(u => u.key).Distinct().ToList();
+        Check(used.Count > 100 && missing.Count == 0, $"{used.Count} keys used, missing in en.json: {string.Join(", ", missing)}");
+
+        var da = new Texts("da-DK");
+        Check(da.Language == "da" && new Texts("fr").Language == "en" && new Texts(null).Language == "en", "language matching");
+        Check(da.N("meta.questions", 1) == "1 spørgsmål" && Texts.English.N("meta.questions", 1) == "1 question" && Texts.English.N("meta.questions", 2) == "2 questions", "plural forms");
+        Check(da["no.such.key"] == "no.such.key", "an unknown key shows itself");
+        Check(Texts.English.Html("format.layout.share", "<b>").Value.Contains("&lt;b&gt;?zip="), "HTML texts encode their arguments");
+        var changed = 0;
+        da.Changed += () => changed++;
+        da.Use("da"); da.Use("en"); da.Use("EN");
+        Check(changed == 1 && da.Language == "en", "Changed fires only on a real change");
+
+        var danish = QuizSetLoader.Load(U("""{"questions":[{"question":"Q","choices":["a","b"],"answer":"c"}]}"""), "d.json", new Texts("da"));
+        Check(!danish.Success && HasMsg(danish.Errors, "passer ikke til nogen svarmulighed"), "loader messages in Danish: " + string.Join(";", danish.Errors));
+    }
+
+    static void SampleListTests()
+    {
+        Section("Sample list");
+        var listUri = new Uri("https://kreaton.github.io/QuizTrainer/samples/samples.json");
+        var problems = new List<string>();
+        var list = SampleList.Parse("""
+            { // comments are fine
+              "samples": [
+                { "name": "Local", "url": "a.zip" },
+                { "name": "Up one", "url": "../other/b.zip" },
+                { "name": "Remote", "url": "https://example.com/sets/c.zip" },
+                { "name": "GitHub", "url": "https://github.com/o/r/blob/main/d.zip" },
+                { "name": "No url" },
+                { "name": "Bad", "url": "ftp://x/y.zip" },
+              ]
+            }
+            """, listUri, problems);
+        Check(list.Select(s => s.Url.AbsoluteUri).SequenceEqual([
+            "https://kreaton.github.io/QuizTrainer/samples/a.zip",
+            "https://kreaton.github.io/QuizTrainer/other/b.zip",
+            "https://example.com/sets/c.zip",
+            "https://raw.githubusercontent.com/o/r/main/d.zip"]) && problems.Count == 2,
+            "relative to the list, remote, GitHub; bad entries skipped: " + string.Join(", ", list.Select(s => s.Url)) + " / " + string.Join("; ", problems));
+        Check(SampleList.Parse("""[{"name":"A","url":"a.zip"}]""", listUri).Count == 1, "a bare array works too");
+        Check(SampleList.Parse("{ nope", listUri, problems).Count == 0 && SampleList.Parse("""{"x":1}""", listUri).Count == 0, "broken lists give no samples");
+
+        var shipped = SampleList.Parse(File.ReadAllText($"{Samples}/samples.json"), listUri);
+        Check(shipped.Count == 4 && shipped.All(s => File.Exists(Path.Combine(Samples, s.Url.Segments[^1]))), "every shipped sample exists");
+    }
+
+    static async Task LanguageTests()
+    {
+        var texts = new Texts("da");
+        var (r, state, _) = Setup(texts: texts);
+        var id = await r.RenderAsync<Home>();
+        Check(r.Dom(id).Text.Contains("Slip en .zip her") && r.Dom(id).Find("option").First().Text == "Vælg et eksempel…", "home page in Danish");
+        await PickSample(r, id, "Danske træer og buske");
+        Check(state.Set?.Title == "Danske træer og buske" && StartLabel(r, id).StartsWith("Start (") && r.Dom(id).Text.Contains("Vælg, hvordan du vil øve dig"), "Danish after loading");
+        await r.Dispatcher.InvokeAsync(() => texts.Use("en"));
+        Check(r.Dom(id).Text.Contains("Choose how to study") && !r.Dom(id).Text.Contains("Vælg, hvordan"), "switching language redraws the page");
+    }
+
+    static async Task EveryPageInEveryLanguage()
+    {
+        foreach (var l in Texts.Languages)
+        {
+            var (r, state, _) = Setup(texts: new Texts(l.Code));
+            async Task Renders<TPage>(string what) where TPage : IComponent
+            {
+                var before = r.Errors.Count;
+                var id = await r.RenderAsync<TPage>();
+                var text = r.Dom(id).Text;
+                Check(r.Errors.Count == before && text.Length > 20, $"{what} renders in {l.Code}: " + string.Join("; ", r.Errors.Skip(before).Select(e => e.Message)));
+                // no key left untranslated: a key would show as words joined by dots, like "home.lead"
+                var keys = System.Text.RegularExpressions.Regex.Matches(text, @"\b[a-z]+\.[a-z]+[A-Za-z.]*\b").Select(m => m.Value).Where(k => Texts.Keys("en").Contains(k) || Texts.Keys("en").Contains(k + ".one")).ToList();
+                Check(keys.Count == 0, $"{what} in {l.Code} shows no raw keys: " + string.Join(", ", keys));
+            }
+            await Renders<Format>("format page");
+            await Renders<NotFound>("not-found page");
+            await Renders<Home>("home page");
+            state.SetLoaded(MakeSet(new TimerConfig(TimerMode.Total, 60), 50), "m");
+            await Renders<Home>("home page with a set");
+            state.Session = QuizSession.Create(state.Set!, new SessionOptions { Mode = StudyMode.Practice, UseTimer = true });
+            await Renders<Play>("play page");
+            state.Session.Finish(timeRanOut: false);
+            await Renders<Results>("results page");
+        }
+        foreach (var l in Texts.Languages)
+            foreach (var key in Texts.Keys(l.Code))
+            {
+                var t = new Texts(l.Code);
+                var holes = System.Text.RegularExpressions.Regex.Matches(t[key], @"\{(\d)\}").Select(m => int.Parse(m.Groups[1].Value)).DefaultIfEmpty(-1).Max() + 1;
+                try { _ = holes > 0 ? t.F(key, Enumerable.Range(0, holes).Select(i => (object?)i).ToArray()) : t.F(key); }
+                catch (FormatException) { Check(false, $"{l.Code}.json \"{key}\" can be filled in"); }
+            }
+    }
+
+    static async Task PictureComponentTests()
+    {
+        var pics = new Picture[] { new("data:image/png;base64,AQ==", "Bark"), new("data:image/png;base64,Ag==", null), new("data:image/png;base64,Aw==", "Blade") };
+        var q = new Question
+        {
+            Number = 1, Text = "Which tree?", Category = "A", AnswerText = "Oak", Images = pics, AnswerImages = [new("data:image/png;base64,BA==")],
+            Choices = [new("Oak", null, true), new("Ash", null, false)],
+        };
+        var set = new QuizSet { Title = "Pics", Questions = [q], ShuffleChoices = false };
+        var (r, state, _) = Setup();
+        state.SetLoaded(set, "p");
+        state.Session = QuizSession.Create(set, new SessionOptions { Mode = StudyMode.Practice, ShuffleChoices = false });
+        var id = await r.RenderAsync<Play>();
+        var figs = r.Dom(id).Find("figure").ToList();
+        Check(figs.Count == 3 && figs.Select(f => f.Find("figcaption").FirstOrDefault()?.Text).SequenceEqual(["Bark", null, "Blade"]), "three pictures with their captions");
+        Check(figs[1].Find("img").Single().Attrs["alt"] == "Picture for the question 2", "a picture without caption gets a numbered alt text");
+        await r.Click(id, b => b.Class.Contains("zoom-btn") && b.Find("img").Single().Attrs["src"].EndsWith("Ag=="));
+        Check(r.Dom(id).Find("figure").Select(f => f.Class).SequenceEqual(["", "zoom", ""]), "a click enlarges one picture");
+        await r.Click(id, b => b.Class.Contains("zoom-btn") && b.Find("img").Single().Attrs["src"].EndsWith("Ag=="));
+        Check(r.Dom(id).Find("figure").All(f => f.Class == ""), "a second click makes it small again");
+        await r.Click(id, b => b.Class.Contains("choice") && b.Text.Contains("Oak"));
+        Check(r.Dom(id).Find("img").Any(i => i.Class == "media" && i.Attrs["src"].EndsWith("BA==")), "the answer picture is shown after answering");
+    }
+
     // -------------------------------------------------------------- components
     static async Task ComponentTests()
     {
         Section("Components");
         await HomeTests();
+        await LanguageTests();
+        await EveryPageInEveryLanguage();
+        await PictureComponentTests();
         await UrlTests();
         await PlayTests();
         await ResultsTests();
     }
 
-    static (TestRenderer r, AppState state, TestNav nav) Setup(Func<HttpClient>? http = null, string page = "")
+    static (TestRenderer r, AppState state, TestNav nav) Setup(Func<HttpClient>? http = null, string page = "", Texts? texts = null)
     {
         var nav = new TestNav();
         if (page != "") nav.NavigateTo(page);
@@ -394,10 +572,24 @@ public static class Harness
             .AddSingleton(state)
             .AddSingleton<NavigationManager>(nav)
             .AddSingleton<IJSRuntime>(new FakeJs())
+            .AddSingleton(texts ?? new Texts())
             .AddSingleton(http?.Invoke() ?? new HttpClient(new SampleHandler()) { BaseAddress = new Uri("http://localhost/") })
             .BuildServiceProvider();
         return (new TestRenderer(services), state, nav);
     }
+
+    static async Task PickSample(TestRenderer r, int id, string name)
+    {
+        var select = r.Dom(id).Find("select").First(s => s.Attrs.GetValueOrDefault("id") == "sample");
+        var option = select.Find("option").First(o => o.Text == name);
+        await r.ChangeNode(select, option.Attrs["value"]);
+    }
+
+    /// <summary>Serves the real samples.json, and answers everything else with <paramref name="f"/>.</summary>
+    static HttpClient SamplesThen(Func<HttpRequestMessage, HttpResponseMessage> f) =>
+        new(new FuncHandler(q => q.RequestUri!.AbsolutePath.EndsWith("/samples.json")
+            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes($"{Samples}/samples.json")) }
+            : f(q))) { BaseAddress = new Uri("http://localhost/") };
 
     static string StartLabel(TestRenderer r, int id) => r.Dom(id).Find("button").First(b => b.Text.StartsWith("Start (")).Text;
 
@@ -410,14 +602,17 @@ public static class Harness
         Check(!dom.Text.Contains("Choose how to study"), "options hidden before a set is loaded");
         Check(dom.Find("input").Any(n => n.Attrs.GetValueOrDefault("type") == "file"), "file input present");
 
-        // load a sample through the button (HttpClient stub serves the real zip)
-        await r.Click(id, b => b.Text == "GoF design patterns");
+        // load a sample from the list (HttpClient stub serves the real samples.json and zips)
+        Check(dom.Find("option").Select(o => o.Text).SequenceEqual(["Choose a sample…", "GoF design patterns", "The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske"]), "sample list from samples.json: " + string.Join("|", dom.Find("option").Select(o => o.Text)));
+        await PickSample(r, id, "GoF design patterns");
         dom = r.Dom(id);
         Check(state.Set?.Title == "GoF Design Patterns", "sample button loads the set: " + string.Join(";", r.Dom(id).Find("li").Select(x => x.Text)));
         Check(dom.Text.Contains("Choose how to study") && dom.Text.Contains("28 questions"), "options appear");
         Check(dom.Text.Contains("Use the set's timer (45 s per question)"), "timer checkbox shown with description");
 
         // default mode is Practice → 24 eligible
+        Check(r.Dom(id).Find("select").First(s => s.Attrs.GetValueOrDefault("id") == "sample").Attrs.GetValueOrDefault("value") == "0", "the list shows the loaded sample");
+        Check(r.Dom(id).Find("a").Any(a => a.Attrs.GetValueOrDefault("href") == "http://localhost/?zip=samples%2Fgof-patterns.zip"), "a sample's link uses its path in the app");
         Check(StartLabel(r, id) == "Start (23 questions)", "practice eligible count: " + StartLabel(r, id));
         await r.Click(id, b => b.Text.StartsWith("Flash cards"));
         Check(StartLabel(r, id) == "Start (28 questions)", "flashcards eligible count");
@@ -435,15 +630,18 @@ public static class Harness
         Check(nav.Uri.EndsWith("/play") && state.Session is { } s && s.Mode == StudyMode.Quiz && s.Items.Count == 5 && s.ActiveTimer is null, "start creates session and navigates: " + nav.Uri);
 
         // error path: not a valid file
-        var (r2, state2, _) = Setup(() => new HttpClient(new FuncHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(U("not json")) })) { BaseAddress = new Uri("http://localhost/") });
+        var (r2, state2, _) = Setup(() => SamplesThen(_ => new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(U("not json")) }));
         var id2 = await r2.RenderAsync<Home>();
-        await r2.Click(id2, b => b.Text == "GoF design patterns");
+        await PickSample(r2, id2, "GoF design patterns");
         var d2 = r2.Dom(id2);
         Check(d2.Text.Contains("could not be loaded") && state2.Set is null, "bad sample shows error alert: " + d2.Find("li").FirstOrDefault()?.Text);
-        var (r3, _, _) = Setup(() => new HttpClient(new FuncHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound))) { BaseAddress = new Uri("http://localhost/") });
+        var (r3, _, _) = Setup(() => SamplesThen(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)));
         var id3 = await r3.RenderAsync<Home>();
-        await r3.Click(id3, b => b.Text == "GoF design patterns");
-        Check(r3.Dom(id3).Text.Contains("Could not read"), "HTTP 404 shows friendly message: " + r3.Dom(id3).Text.Length);
+        await PickSample(r3, id3, "GoF design patterns");
+        Check(r3.Dom(id3).Text.Contains("Could not read") && r3.Dom(id3).Text.Contains("(file not found)"), "HTTP 404 shows friendly message: " + r3.Dom(id3).Text.Length);
+        var (r5, _, _) = Setup(() => new HttpClient(new FuncHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound))) { BaseAddress = new Uri("http://localhost/") });
+        var id5 = await r5.RenderAsync<Home>();
+        Check(!r5.Dom(id5).Find("select").Any(s => s.Attrs.GetValueOrDefault("id") == "sample") && r5.Errors.Count == 0, "no sample list when samples.json is missing");
 
         // warnings are surfaced
         var (r4, state4, _) = Setup();
@@ -479,6 +677,8 @@ public static class Harness
         Check(QuizUrl.FromPage(app + "?zip=https://a.example/a+b.zip") == "https://a.example/a+b.zip", "plain zip parameter");
         var odd = new Uri("https://a.example/a%20b.zip?t=1&u=2#x");
         Check(QuizUrl.FromPage(QuizUrl.PageLink(app, odd)) == odd.AbsoluteUri, "page link round trip");
+        Check(QuizUrl.PageLink(app, new Uri(app + "samples/a b.zip")) == app + "?zip=samples%2Fa%2520b.zip", "a file in the app is linked by its path");
+        Check(QuizUrl.Parse(QuizUrl.FromPage(QuizUrl.PageLink(app, new Uri(app + "samples/x.zip"))), app)?.AbsoluteUri == app + "samples/x.zip", "relative page link round trip");
 
         // opened with ?zip=
         var asked = new List<string>();
@@ -492,11 +692,12 @@ public static class Harness
         var lotr = File.ReadAllBytes($"{Samples}/lotr.zip");
         var (r, state, nav) = Setup(() => Serve(() => Ok(lotr)), "?zip=https%3A%2F%2Fa.example%2Flotr.zip");
         var id = await r.RenderAsync<Home>();
-        Check(asked.SequenceEqual(["https://a.example/lotr.zip"]) && state.Set?.Questions.Count == 25, "?zip= loads the set at start");
+        List<string> Zips() => asked.Where(a => !a.EndsWith("/samples.json")).ToList();
+        Check(Zips().SequenceEqual(["https://a.example/lotr.zip"]) && state.Set?.Questions.Count == 25, "?zip= loads the set at start: " + string.Join(", ", asked));
         Check(r.Dom(id).Text.Contains("Loaded from a.example") && r.Dom(id).Find("a").Any(a => a.Attrs.GetValueOrDefault("href") == "http://localhost/?zip=https%3A%2F%2Fa.example%2Flotr.zip"), "shows the source and a direct link");
         var (kept, options) = (state.Set, state.Options);
         var id2 = await r.RenderAsync<Home>();
-        Check(asked.Count == 1 && ReferenceEquals(kept, state.Set) && ReferenceEquals(options, state.Options), "returning to the page does not download again");
+        Check(Zips().Count == 1 && asked.Count == 2 && ReferenceEquals(kept, state.Set) && ReferenceEquals(options, state.Options), "returning to the page does not download again");
 
         // typed address
         var (r2, state2, _) = Setup();
@@ -512,8 +713,11 @@ public static class Harness
         Check(r2.Dom(id2).Text.Contains("is not a web address"), "unusable address is explained");
         await Submit("samples/lotr.zip");
         Check(state2.Set?.Questions.Count == 25 && !r2.Dom(id2).Text.Contains("could not be loaded"), "typed address loads the set");
-        await r2.Click(id2, b => b.Text == "GoF design patterns");
-        Check(state2.SourceUrl is null && !r2.Dom(id2).Text.Contains("Loaded from"), "a sample clears the source address");
+        await PickSample(r2, id2, "GoF design patterns");
+        Check(state2.SourceUrl?.AbsoluteUri == "http://localhost/samples/gof-patterns.zip" && state2.Set?.Questions.Count == 28, "a sample replaces the typed set");
+        var upload = new AppState();
+        upload.SetLoaded(state2.Set!, "x.zip");
+        Check(upload.SourceUrl is null, "a file from the device has no address");
 
         // failures
         async Task Fails(Func<HttpResponseMessage> answer, string expected)
