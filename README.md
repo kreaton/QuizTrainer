@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/kreaton/QuizTrainer?style=flat&logo=github&color=yellow)](https://github.com/kreaton/QuizTrainer/stargazers)
 
-⭐ If Quiz Trainer helps you learn something, [star it on GitHub](https://github.com/kreaton/QuizTrainer). It's free, made by one developer, and stars are how other people find it.
+⭐ If Quiz Trainer helps you learn something, [star it on GitHub](https://github.com/kreaton/QuizTrainer). It's free, made by one developer, and stars are how other people find it. I'd also be grateful if you [buy me a coffee ☕](https://www.buymeacoffee.com/phejndorf) to show your appreciation.
 
 ![Quiz Trainer: the start page, where you load a question set](images/banner.png)
 
