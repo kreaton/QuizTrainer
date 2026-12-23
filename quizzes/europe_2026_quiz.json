@@ -1,0 +1,317 @@
+{
+  "title": "Europe 2026: People, Politics, Events and Sport",
+  "description": "A broad European general-knowledge quiz mixing major 2026 headlines with famous people, landmark dates, politics, culture and sport. Current-events questions are accurate as of 21 December 2026.",
+  "author": "OpenAI",
+  "version": "1.0",
+  "timer": {
+    "mode": "total",
+    "seconds": 1200
+  },
+  "settings": {
+    "shuffleQuestions": true,
+    "shuffleChoices": true,
+    "passPercent": 70
+  },
+  "questions": [
+    {
+      "question": "Which two cities are the European Capitals of Culture for 2026?",
+      "choices": [
+        "Oulu and Trenčín",
+        "Turku and Košice",
+        "Tampere and Bratislava",
+        "Riga and Ljubljana"
+      ],
+      "answer": "Oulu and Trenčín",
+      "category": "Culture and events",
+      "explanation": "Finland's Oulu and Slovakia's Trenčín share the European Capital of Culture title in 2026."
+    },
+    {
+      "question": "Which country hosted the 2026 Winter Olympic Games?",
+      "choices": [
+        "Italy",
+        "France",
+        "Switzerland",
+        "Austria"
+      ],
+      "answer": "Italy",
+      "category": "Sport",
+      "explanation": "Milano Cortina 2026 took place in Italy from 6 to 22 February 2026."
+    },
+    {
+      "question": "Which club won the 2025–26 UEFA Champions League?",
+      "choices": [
+        "Paris Saint-Germain",
+        "Arsenal",
+        "Bayern Munich",
+        "Real Madrid"
+      ],
+      "answer": "Paris Saint-Germain",
+      "category": "Sport",
+      "explanation": "Paris Saint-Germain retained the trophy by defeating Arsenal on penalties after a 1–1 draw in Budapest on 30 May 2026."
+    },
+    {
+      "question": "Which player scored twice for Barcelona in the 2026 UEFA Women's Champions League final?",
+      "choices": [
+        "Ewa Pajor",
+        "Alexia Putellas",
+        "Aitana Bonmatí",
+        "Caroline Graham Hansen"
+      ],
+      "answer": "Ewa Pajor",
+      "category": "Sport",
+      "explanation": "Ewa Pajor scored twice as Barcelona beat OL Lyonnes 4–0 in the final on 23 May 2026."
+    },
+    {
+      "question": "Which Italian tennis player won the men's singles title at Wimbledon in 2026?",
+      "choices": [
+        "Jannik Sinner",
+        "Lorenzo Musetti",
+        "Matteo Berrettini",
+        "Flavio Cobolli"
+      ],
+      "answer": "Jannik Sinner",
+      "category": "Sport",
+      "explanation": "Sinner defeated Alexander Zverev in the 2026 final and successfully defended his Wimbledon title."
+    },
+    {
+      "question": "On 18 December 2026, the EU opened negotiations on the final two accession clusters with which two countries?",
+      "choices": [
+        "Ukraine and Moldova",
+        "Georgia and Armenia",
+        "Albania and Montenegro",
+        "Serbia and North Macedonia"
+      ],
+      "answer": "Ukraine and Moldova",
+      "category": "Politics and current affairs",
+      "explanation": "The EU opened negotiations on clusters 4 and 5 with both Ukraine and Moldova, meaning negotiations were open across all six clusters."
+    },
+    {
+      "question": "What is the name of the EU official who has served as President of the European Commission since 2019?",
+      "choices": [
+        "Ursula von der Leyen",
+        "Roberta Metsola",
+        "Kaja Kallas",
+        "Christine Lagarde"
+      ],
+      "answer": "Ursula von der Leyen",
+      "category": "Politics and people",
+      "explanation": "Ursula von der Leyen became President of the European Commission in December 2019 and began a second term in 2024."
+    },
+    {
+      "question": "Who is the President of the European Council in December 2026?",
+      "choices": [
+        "António Costa",
+        "Charles Michel",
+        "Pedro Sánchez",
+        "Donald Tusk"
+      ],
+      "answer": "António Costa",
+      "category": "Politics and people",
+      "explanation": "Former Portuguese prime minister António Costa took office as President of the European Council on 1 December 2024."
+    },
+    {
+      "question": "Europe Day is celebrated annually on 9 May. Which 1950 declaration does it commemorate?",
+      "choices": [
+        "The Schuman Declaration",
+        "The Treaty of Rome",
+        "The Maastricht Treaty",
+        "The Helsinki Final Act"
+      ],
+      "answer": "The Schuman Declaration",
+      "category": "Dates and history",
+      "explanation": "On 9 May 1950, French foreign minister Robert Schuman proposed a new form of cooperation that helped lay the foundations for European integration."
+    },
+    {
+      "question": "Which two countries marked 40 years of EU membership in 2026?",
+      "choices": [
+        "Spain and Portugal",
+        "Austria and Sweden",
+        "Finland and Sweden",
+        "Greece and Spain"
+      ],
+      "answer": "Spain and Portugal",
+      "category": "Dates and politics",
+      "explanation": "Spain and Portugal joined the European Communities on 1 January 1986, making 2026 the 40th anniversary of their accession."
+    },
+    {
+      "question": "Which composer, born in Salzburg, would have celebrated his 270th birthday in 2026?",
+      "choices": [
+        "Wolfgang Amadeus Mozart",
+        "Ludwig van Beethoven",
+        "Franz Schubert",
+        "Joseph Haydn"
+      ],
+      "answer": "Wolfgang Amadeus Mozart",
+      "category": "People and culture",
+      "explanation": "Mozart was born on 27 January 1756; 2026 marks 270 years since his birth."
+    },
+    {
+      "question": "Which European country voted to leave the European Union in the 2016 referendum?",
+      "choices": [
+        "The United Kingdom",
+        "Denmark",
+        "Norway",
+        "Switzerland"
+      ],
+      "answer": "The United Kingdom",
+      "category": "Politics and history",
+      "explanation": "The United Kingdom voted to leave the EU in the referendum held on 23 June 2016 and formally left on 31 January 2020."
+    },
+    {
+      "question": "In which year did the Berlin Wall fall?",
+      "choices": [
+        "1989",
+        "1987",
+        "1990",
+        "1991"
+      ],
+      "answer": "1989",
+      "category": "Dates and history",
+      "explanation": "The Berlin Wall opened on 9 November 1989, becoming a defining moment in the end of the Cold War in Europe."
+    },
+    {
+      "question": "Which treaty, signed in 1992 and effective from 1993, formally created the European Union?",
+      "choices": [
+        "The Maastricht Treaty",
+        "The Treaty of Lisbon",
+        "The Treaty of Rome",
+        "The Treaty of Nice"
+      ],
+      "answer": "The Maastricht Treaty",
+      "category": "Politics and history",
+      "explanation": "The Maastricht Treaty was signed on 7 February 1992 and entered into force on 1 November 1993, establishing the European Union."
+    },
+    {
+      "question": "Who was the Ukrainian president when Russia launched its full-scale invasion of Ukraine in February 2022?",
+      "choices": [
+        "Volodymyr Zelenskyy",
+        "Petro Poroshenko",
+        "Viktor Yushchenko",
+        "Leonid Kuchma"
+      ],
+      "answer": "Volodymyr Zelenskyy",
+      "category": "Politics and people",
+      "explanation": "Volodymyr Zelenskyy was elected president in 2019 and was Ukraine's president when Russia launched its full-scale invasion on 24 February 2022."
+    },
+    {
+      "question": "Which European city is home to the headquarters of the European Central Bank?",
+      "choices": [
+        "Frankfurt",
+        "Brussels",
+        "Luxembourg City",
+        "Strasbourg"
+      ],
+      "answer": "Frankfurt",
+      "category": "Politics and institutions",
+      "explanation": "The European Central Bank is headquartered in Frankfurt am Main, Germany."
+    },
+    {
+      "question": "Which country has the largest population in the European Union?",
+      "choices": [
+        "Germany",
+        "France",
+        "Italy",
+        "Spain"
+      ],
+      "answer": "Germany",
+      "category": "Geography",
+      "explanation": "Germany is the most populous EU member state."
+    },
+    {
+      "question": "Which river flows through Vienna, Bratislava, Budapest and Belgrade?",
+      "choices": [
+        "The Danube",
+        "The Rhine",
+        "The Elbe",
+        "The Seine"
+      ],
+      "answer": "The Danube",
+      "category": "Geography",
+      "explanation": "The Danube passes through or along several Central and Southeastern European capitals, including all four named cities."
+    },
+    {
+      "question": "Which country is home to the football clubs Ajax, PSV and Feyenoord?",
+      "choices": [
+        "The Netherlands",
+        "Belgium",
+        "Denmark",
+        "Germany"
+      ],
+      "answer": "The Netherlands",
+      "category": "Sport and geography",
+      "explanation": "Ajax is based in Amsterdam, PSV in Eindhoven and Feyenoord in Rotterdam."
+    },
+    {
+      "question": "Which Spanish tennis player won 22 men's Grand Slam singles titles?",
+      "choices": [
+        "Rafael Nadal",
+        "Carlos Alcaraz",
+        "David Ferrer",
+        "Juan Carlos Ferrero"
+      ],
+      "answer": "Rafael Nadal",
+      "category": "Sport and people",
+      "explanation": "Rafael Nadal won 22 Grand Slam singles titles, including a record 14 French Open men's singles championships."
+    },
+    {
+      "question": "Which Swedish climate activist became internationally known for the school strike movement Fridays for Future?",
+      "choices": [
+        "Greta Thunberg",
+        "Malala Yousafzai",
+        "Carola Rackete",
+        "Vanessa Nakate"
+      ],
+      "answer": "Greta Thunberg",
+      "category": "People and issues",
+      "explanation": "Greta Thunberg began a school strike for climate outside the Swedish parliament in 2018, inspiring the Fridays for Future movement."
+    },
+    {
+      "question": "Which European institution is directly elected by voters in EU member states?",
+      "choices": [
+        "The European Parliament",
+        "The European Commission",
+        "The European Council",
+        "The Council of the European Union"
+      ],
+      "answer": "The European Parliament",
+      "category": "Politics and institutions",
+      "explanation": "Members of the European Parliament are directly elected by EU citizens, normally every five years."
+    },
+    {
+      "question": "Which city hosted the Eurovision Song Contest in 2026?",
+      "choices": [
+        "Vienna",
+        "Copenhagen",
+        "Basel",
+        "Stockholm"
+      ],
+      "answer": "Vienna",
+      "category": "Culture and events",
+      "explanation": "Vienna hosted the 2026 Eurovision Song Contest in Austria."
+    },
+    {
+      "question": "Which mountain range forms a natural boundary between France and Spain?",
+      "choices": [
+        "The Pyrenees",
+        "The Alps",
+        "The Carpathians",
+        "The Apennines"
+      ],
+      "answer": "The Pyrenees",
+      "category": "Geography",
+      "explanation": "The Pyrenees stretch between the Bay of Biscay and the Mediterranean Sea, separating the Iberian Peninsula from the rest of continental Europe."
+    },
+    {
+      "question": "Which country chaired the Council of the European Union in the first half of 2026?",
+      "choices": [
+        "Cyprus",
+        "Ireland",
+        "Lithuania",
+        "Greece"
+      ],
+      "answer": "Cyprus",
+      "category": "Politics and institutions",
+      "explanation": "Cyprus held the rotating presidency of the Council of the European Union from January through June 2026."
+    }
+  ]
+}

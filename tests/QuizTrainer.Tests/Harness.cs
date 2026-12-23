@@ -706,7 +706,7 @@ public static class Harness
         var lotr = File.ReadAllBytes($"{Samples}/lotr.zip");
         var (r, state, nav) = Setup(() => Serve(() => Ok(lotr)), "?zip=https%3A%2F%2Fa.example%2Flotr.zip");
         var id = await r.RenderAsync<Home>();
-        List<string> Zips() => asked.Where(a => !a.EndsWith("/samples.json")).ToList();
+        List<string> Zips() => asked.Where(a => !a.Contains("/samples.json?v=")).ToList();
         Check(Zips().SequenceEqual(["https://a.example/lotr.zip"]) && state.Set?.Questions.Count == 25, "?zip= loads the set at start: " + string.Join(", ", asked));
         Check(r.Dom(id).Text.Contains("Loaded from a.example") && r.Dom(id).Find("a").Any(a => a.Attrs.GetValueOrDefault("href") == "http://localhost/?zip=https%3A%2F%2Fa.example%2Flotr.zip"), "shows the source and a direct link");
         var (kept, options) = (state.Set, state.Options);

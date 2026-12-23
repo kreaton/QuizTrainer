@@ -67,7 +67,9 @@ public static class SampleList
         var listUri = new Uri(new Uri(baseUri), Path);
         try
         {
-            return Parse(await http.GetStringAsync(listUri), listUri);
+            // The version in the address keeps the browser from reusing the list of an earlier version of the app.
+            var versioned = new Uri($"{listUri.AbsoluteUri}?v={Uri.EscapeDataString($"{BuildInfo.Version}-{BuildInfo.Commit}")}");
+            return Parse(await http.GetStringAsync(versioned), listUri);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {

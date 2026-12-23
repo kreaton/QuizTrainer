@@ -203,6 +203,7 @@ src/QuizTrainer/
     manifest.webmanifest
     icons/                 App icons and favicon, rendered from art/icon.svg
 samples/                   Sample sets as plain folders + build-samples scripts
+quizzes/                   More question sets to load by hand, and copies of the built-in ones
 docs/quizset.schema.json   JSON schema for quiz.json
 tests/QuizTrainer.Tests/   Dependency-free test runner (see below)
 art/icon.svg               Source of the app icon
