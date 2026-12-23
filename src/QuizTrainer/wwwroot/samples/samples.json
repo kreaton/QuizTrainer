@@ -3,9 +3,11 @@
   // "url" is relative to this file, or a full web address of a zip on another site
   // (that site must allow other pages to fetch it, see the README).
   "samples": [
-    { "name": "GoF design patterns", "url": "gof-patterns.zip" },
     { "name": "The Lord of the Rings", "url": "lotr.zip" },
     { "name": "Danske dagsommerfugle", "url": "danske-dagsommerfugle.zip" },
-    { "name": "Danske træer og buske", "url": "danske-traeer-og-buske.zip" }
+    { "name": "Danske træer og buske", "url": "danske-traeer-og-buske.zip" },
+    { "name": "Æ synnejysk sproch", "url": "synnejysk-sproch.zip" },
+    { "name": "Nordisk mytologi", "url": "nordisk-mytologi.zip" },
+    { "name": "Europe 2026", "url": "europe_2026_quiz.json" }
   ]
 }

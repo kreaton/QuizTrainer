@@ -26,16 +26,18 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 - A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
 - An **optional timer that lives in the question set file**: per question or for the whole session.
 
-Four sample sets are built in. Pick one from the list on the start page; the list is read from [`samples.json`](src/QuizTrainer/wwwroot/samples/samples.json), see [The sample list](#the-sample-list).
+Six sample sets are built in. Pick one from the list on the start page; the list is read from [`samples.json`](src/QuizTrainer/wwwroot/samples/samples.json), see [The sample list](#the-sample-list).
 
 | Set | Questions | Shows off |
 |---|---|---|
-| GoF design patterns | 28 | Diagrams, code snippets, several correct answers, a timer per question |
 | The Lord of the Rings | 25 | One countdown for the whole session |
 | Danske dagsommerfugle | 99 | Photos on both the question and the answer: name the butterfly (names and descriptions in Danish). Photos and texts are from [lepidoptera.dk](https://www.lepidoptera.dk/) and are not covered by this project's licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | Danske træer og buske | 143 | Photos of whole trees, bark, leaves and fruits, also several at once with captions: name the tree or shrub (in Danish). The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Æ synnejysk sproch | 100 | Text only: words, expressions and grammar of the South Jutlandic dialect (in Danish). Sources are in `CREDITS.md` inside the zip |
+| Nordisk mytologi | 100 | Text only: the gods, giants, places and myths of Norse mythology (in Danish) |
+| Europe 2026 | 25 | A bare `.json` file without a zip, one countdown for the whole session. Current affairs as of 21 December 2026 |
 
-The first two are also in [`samples/`](samples) as plain folders, so you can copy them as a starting point.
+The Lord of the Rings is also in [`samples/`](samples) as a plain folder, so you can copy it as a starting point. So is a set on the GoF design patterns, with diagrams, code snippets, several correct answers and a timer per question. That one is not in the list, but [this link opens it](https://kreaton.github.io/QuizTrainer/?zip=samples/gof-patterns.zip).
 
 ## Make your own question set
 
@@ -160,14 +162,14 @@ The list of samples on the start page comes from `src/QuizTrainer/wwwroot/sample
 ```jsonc
 {
   "samples": [
-    { "name": "GoF design patterns", "url": "gof-patterns.zip" },
+    { "name": "The Lord of the Rings", "url": "lotr.zip" },
     { "name": "A set on another site", "url": "https://example.com/sets/my-set.zip" }
   ]
 }
 ```
 
 * `name` is shown in the list, in the order written.
-* `url` is relative to `samples.json` (so `gof-patterns.zip` is the file next to it), or a full address of a zip on another site. A remote zip is downloaded like a [set from a web address](#load-a-set-from-a-web-address), so that site must allow it (CORS).
+* `url` is relative to `samples.json` (so `lotr.zip` is the file next to it), or a full address of a zip on another site. A bare `.json` file works too. A remote zip is downloaded like a [set from a web address](#load-a-set-from-a-web-address), so that site must allow it (CORS).
 * Entries without a usable `name` and `url` are skipped. Without a readable `samples.json` the list is simply not shown.
 
 ## Interface languages
@@ -209,7 +211,7 @@ tools/
   make-banner.ps1          Takes the README banner (images/banner.png) from the running app
 ```
 
-To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The butterfly and tree sets are kept only as zips in `src/QuizTrainer/wwwroot/samples/`.
+To rebuild the GoF and Lord of the Rings zips after editing `samples/*`, run `samples/build-samples.sh` (or `samples\build-samples.ps1` on Windows). The other sets are kept only in `src/QuizTrainer/wwwroot/samples/`.
 
 ## Running locally
 

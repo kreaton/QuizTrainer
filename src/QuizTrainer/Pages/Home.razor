@@ -12,20 +12,6 @@
 <section class="panel" aria-labelledby="load-h">
     <h2 id="load-h">@T["home.load.heading"]</h2>
 
-    <label class="dropzone @(_busy ? "busy" : "")">
-        @* @key re-creates the input after every attempt so choosing the same file twice still fires. *@
-        <InputFile @key="_inputKey" OnChange="OnFileSelected" accept=".zip,.json,application/zip,application/json" />
-        <span class="dz-title">@(_busy ? T["home.drop.busy"] : T["home.drop.title"])</span>
-        <span class="dz-sub">@T["home.drop.sub"]</span>
-    </label>
-
-    <form class="url-load" @onsubmit="LoadTypedUrlAsync">
-        <label class="label" for="zip-url">@T["home.url.label"]</label>
-        <input id="zip-url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
-               placeholder="https://example.com/my-set.zip" @bind="_url" />
-        <button type="submit" class="btn" disabled="@_busy">@T["home.url.button"]</button>
-    </form>
-
     @if (State.Samples is { Count: > 0 } samples)
     {
         var chosen = ChosenSample(samples);
@@ -40,6 +26,20 @@
             </select>
         </div>
     }
+
+    <form class="url-load" @onsubmit="LoadTypedUrlAsync">
+        <label class="label" for="zip-url">@T["home.url.label"]</label>
+        <input id="zip-url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="https://example.com/my-set.zip" @bind="_url" />
+        <button type="submit" class="btn" disabled="@_busy">@T["home.url.button"]</button>
+    </form>
+
+    <label class="dropzone @(_busy ? "busy" : "")">
+        @* @key re-creates the input after every attempt so choosing the same file twice still fires. *@
+        <InputFile @key="_inputKey" OnChange="OnFileSelected" accept=".zip,.json,application/zip,application/json" />
+        <span class="dz-title">@(_busy ? T["home.drop.busy"] : T["home.drop.title"])</span>
+        <span class="dz-sub">@T["home.drop.sub"]</span>
+    </label>
 
     @if (_errors.Count > 0)
     {

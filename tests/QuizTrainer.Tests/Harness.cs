@@ -105,6 +105,13 @@ public static class Harness
         Check(trees.Success && trees.Warnings.Count == 0, "trees load: " + string.Join("; ", trees.Errors.Concat(trees.Warnings)));
         Check(trees.Set!.Questions.Count == 143 && trees.Set.Questions.Count(q => q.ImageUrl is not null) == 133 && trees.Set.Questions.Count(q => q.Images.Count > 1 && q.Images.All(p => p.Caption is not null)) == 16, "trees question and picture count");
 
+        foreach (var (file, count) in new[] { ("synnejysk-sproch.zip", 100), ("nordisk-mytologi.zip", 100), ("europe_2026_quiz.json", 25) })
+        {
+            var set = LoadSample(file);
+            Check(set.Success && set.Warnings.Count == 0 && set.Set!.Questions.Count == count && set.Set.Questions.All(q => q.HasChoices && q.CorrectCount == 1),
+                $"{file} loads: " + string.Join("; ", set.Errors.Concat(set.Warnings)));
+        }
+
         var fly = LoadSample("danske-dagsommerfugle.zip");
         Check(fly.Success, "butterflies load: " + string.Join("; ", fly.Errors));
         Check(fly.Set!.Questions.Count == 99, $"butterflies count {fly.Set!.Questions.Count}");
@@ -475,7 +482,8 @@ public static class Harness
         Check(SampleList.Parse("{ nope", listUri, problems).Count == 0 && SampleList.Parse("""{"x":1}""", listUri).Count == 0, "broken lists give no samples");
 
         var shipped = SampleList.Parse(File.ReadAllText($"{Samples}/samples.json"), listUri);
-        Check(shipped.Count == 4 && shipped.All(s => File.Exists(Path.Combine(Samples, s.Url.Segments[^1]))), "every shipped sample exists");
+        Check(shipped.Select(s => s.Name).SequenceEqual(["The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Europe 2026"]), "the shipped list: " + string.Join("|", shipped.Select(s => s.Name)));
+        Check(shipped.All(s => File.Exists(Path.Combine(Samples, s.Url.Segments[^1]))), "every shipped sample exists");
     }
 
     static async Task LanguageTests()
@@ -585,10 +593,14 @@ public static class Harness
         await r.ChangeNode(select, option.Attrs["value"]);
     }
 
-    /// <summary>Serves the real samples.json, and answers everything else with <paramref name="f"/>.</summary>
+    /// <summary>The real samples.json with the GoF set, which is no longer in it, first: it has every feature the tests need.</summary>
+    static byte[] ListWithGof() =>
+        U(File.ReadAllText($"{Samples}/samples.json").Replace("\"samples\": [", "\"samples\": [ { \"name\": \"GoF design patterns\", \"url\": \"gof-patterns.zip\" },"));
+
+    /// <summary>Serves that list, and answers everything else with <paramref name="f"/>.</summary>
     static HttpClient SamplesThen(Func<HttpRequestMessage, HttpResponseMessage> f) =>
         new(new FuncHandler(q => q.RequestUri!.AbsolutePath.EndsWith("/samples.json")
-            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes($"{Samples}/samples.json")) }
+            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(ListWithGof()) }
             : f(q))) { BaseAddress = new Uri("http://localhost/") };
 
     static string StartLabel(TestRenderer r, int id) => r.Dom(id).Find("button").First(b => b.Text.StartsWith("Start (")).Text;
@@ -599,11 +611,13 @@ public static class Harness
         var id = await r.RenderAsync<Home>();
         var dom = r.Dom(id);
         Check(dom.Text.Contains("Drop a .zip here"), "home shows the drop zone");
+        int At(string text) => dom.Text.IndexOf(text, StringComparison.Ordinal);
+        Check(At("Try a sample") is var a and >= 0 && At("from a web address") is var b && At("Drop a .zip here") is var c && a < b && b < c, "samples first, then the web address, then the drop zone");
         Check(!dom.Text.Contains("Choose how to study"), "options hidden before a set is loaded");
         Check(dom.Find("input").Any(n => n.Attrs.GetValueOrDefault("type") == "file"), "file input present");
 
-        // load a sample from the list (HttpClient stub serves the real samples.json and zips)
-        Check(dom.Find("option").Select(o => o.Text).SequenceEqual(["Choose a sample…", "GoF design patterns", "The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske"]), "sample list from samples.json: " + string.Join("|", dom.Find("option").Select(o => o.Text)));
+        // load a sample from the list (HttpClient stub serves ListWithGof and the real zips)
+        Check(dom.Find("option").Select(o => o.Text).SequenceEqual(["Choose a sample…", "GoF design patterns", "The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Europe 2026"]), "sample list from samples.json: " + string.Join("|", dom.Find("option").Select(o => o.Text)));
         await PickSample(r, id, "GoF design patterns");
         dom = r.Dom(id);
         Check(state.Set?.Title == "GoF Design Patterns", "sample button loads the set: " + string.Join(";", r.Dom(id).Find("li").Select(x => x.Text)));
@@ -971,7 +985,7 @@ public static class Harness
         {
             var file = Path.Combine(Samples, request.RequestUri!.AbsolutePath.Replace("/samples/", ""));
             return Task.FromResult(File.Exists(file)
-                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes(file)) }
+                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(file.EndsWith("samples.json") ? ListWithGof() : File.ReadAllBytes(file)) }
                 : new HttpResponseMessage(System.Net.HttpStatusCode.NotFound));
         }
     }
