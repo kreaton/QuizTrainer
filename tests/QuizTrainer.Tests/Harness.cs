@@ -112,6 +112,13 @@ public static class Harness
                 $"{file} loads: " + string.Join("; ", set.Errors.Concat(set.Warnings)));
         }
 
+        foreach (var (file, count, pictures) in new[] { ("Scientists1740-1940.zip", 50, 51), ("famous-painters-1860-1960.zip", 80, 0) })
+        {
+            var set = QuizSetLoader.Load(File.ReadAllBytes(Path.Combine(RepoRoot, "quizzes", file)), file);
+            Check(set.Success && set.Warnings.Count == 0 && set.Set!.Questions.Count == count && (pictures == 0 || set.Set.Questions.Sum(q => q.Images.Count) == pictures),
+                $"quizzes/{file} loads: " + string.Join("; ", set.Errors.Concat(set.Warnings)) + $" ({set.Set?.Questions.Sum(q => q.Images.Count)} pictures)");
+        }
+
         var fly = LoadSample("danske-dagsommerfugle.zip");
         Check(fly.Success, "butterflies load: " + string.Join("; ", fly.Errors));
         Check(fly.Set!.Questions.Count == 99, $"butterflies count {fly.Set!.Questions.Count}");
