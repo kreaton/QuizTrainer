@@ -26,7 +26,7 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 - A tally at the end: score, pass/fail, per-category breakdown, a review of every question, and a "retry the ones I missed" button.
 - An **optional timer that lives in the question set file**: per question or for the whole session.
 
-Six sample sets are built in. Pick one from the list on the start page; the list is read from [`samples.json`](src/QuizTrainer/wwwroot/samples/samples.json), see [The sample list](#the-sample-list).
+Eight sample sets are built in. Pick one from the list on the start page; the list is read from [`samples.json`](src/QuizTrainer/wwwroot/samples/samples.json), see [The sample list](#the-sample-list).
 
 | Set | Questions | Shows off |
 |---|---|---|
@@ -35,6 +35,8 @@ Six sample sets are built in. Pick one from the list on the start page; the list
 | Danske træer og buske | 143 | Photos of whole trees, bark, leaves and fruits, also several at once with captions: name the tree or shrub (in Danish). The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | Æ synnejysk sproch | 100 | Text only: words, expressions and grammar of the South Jutlandic dialect (in Danish). Sources are in `CREDITS.md` inside the zip |
 | Nordisk mytologi | 100 | Text only: the gods, giants, places and myths of Norse mythology (in Danish) |
+| Harry Potter | 100 | The books and films (in Danish), with pictures on the question or the answer. The photos are from Wikimedia Commons, each under its own free licence, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Disneyfilm fra de sidste 20 år | 100 | Disney and Pixar films from 2007 to 2025 (in Danish), with pictures of the real animals, places and people behind them. The photos are from Wikimedia Commons, see `CREDITS.md` inside the zip and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | Europe 2026 | 25 | A bare `.json` file without a zip, one countdown for the whole session. Current affairs as of 21 December 2026 |
 
 The Lord of the Rings is also in [`samples/`](samples) as a plain folder, so you can copy it as a starting point. So is a set on the GoF design patterns, with diagrams, code snippets, several correct answers and a timer per question. That one is not in the list, but [this link opens it](https://kreaton.github.io/QuizTrainer/?zip=samples/gof-patterns.zip).
@@ -259,14 +261,14 @@ See [CHANGELOG.md](https://github.com/kreaton/QuizTrainer/blob/changelog/CHANGEL
 
 ## License & Authorship
 
-This project is distributed under the terms of the [MIT License](LICENSE), except the photos and texts in the butterfly sample set and the photos in the tree sample set, which belong to their authors (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+This project is distributed under the terms of the [MIT License](LICENSE), except the photos and texts in the butterfly sample set and the photos in the tree, Harry Potter and Disney sample sets, which belong to their authors (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 **AI authorship note:** Most of the source code in this repository was generated with AI coding agents (Claude Code), under my direction and review. Purely AI-generated material may not be eligible for copyright protection in some jurisdictions. To the extent any part of this project is protected by copyright, it is licensed under the MIT License, and the license's warranty and liability disclaimers apply to the project as a whole.
 
 <!-- notices:start -->
 ### Independent development
 
-QuizTrainer is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by Lepidopterologisk Forening, the Tolkien Estate, Microsoft or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
+QuizTrainer is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by Lepidopterologisk Forening, the Tolkien Estate, J.K. Rowling, Warner Bros., The Walt Disney Company, Microsoft or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
 
 ### Third-party notices and asset provenance
 

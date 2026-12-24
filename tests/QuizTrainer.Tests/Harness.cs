@@ -112,6 +112,14 @@ public static class Harness
                 $"{file} loads: " + string.Join("; ", set.Errors.Concat(set.Warnings)));
         }
 
+        foreach (var (file, pictures) in new[] { ("harry-potter.zip", 55), ("disney-film.zip", 56) })
+        {
+            var set = LoadSample(file);
+            Check(set.Success && set.Warnings.Count == 0 && set.Set!.Questions.Count == 100 && set.Set.Questions.All(q => q.HasChoices && q.CorrectCount == 1)
+                && set.Set.Questions.Count(q => q.ImageUrl is not null || q.AnswerImageUrl is not null) == pictures,
+                $"{file} loads: " + string.Join("; ", set.Errors.Concat(set.Warnings)));
+        }
+
         foreach (var (file, count, pictures) in new[] { ("Scientists1740-1940.zip", 50, 51), ("famous-painters-1860-1960.zip", 80, 0) })
         {
             var set = QuizSetLoader.Load(File.ReadAllBytes(Path.Combine(RepoRoot, "quizzes", file)), file);
@@ -489,7 +497,7 @@ public static class Harness
         Check(SampleList.Parse("{ nope", listUri, problems).Count == 0 && SampleList.Parse("""{"x":1}""", listUri).Count == 0, "broken lists give no samples");
 
         var shipped = SampleList.Parse(File.ReadAllText($"{Samples}/samples.json"), listUri);
-        Check(shipped.Select(s => s.Name).SequenceEqual(["The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Europe 2026"]), "the shipped list: " + string.Join("|", shipped.Select(s => s.Name)));
+        Check(shipped.Select(s => s.Name).SequenceEqual(["The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Harry Potter", "Disneyfilm fra de sidste 20 år", "Europe 2026"]), "the shipped list: " + string.Join("|", shipped.Select(s => s.Name)));
         Check(shipped.All(s => File.Exists(Path.Combine(Samples, s.Url.Segments[^1]))), "every shipped sample exists");
     }
 
@@ -624,7 +632,7 @@ public static class Harness
         Check(dom.Find("input").Any(n => n.Attrs.GetValueOrDefault("type") == "file"), "file input present");
 
         // load a sample from the list (HttpClient stub serves ListWithGof and the real zips)
-        Check(dom.Find("option").Select(o => o.Text).SequenceEqual(["Choose a sample…", "GoF design patterns", "The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Europe 2026"]), "sample list from samples.json: " + string.Join("|", dom.Find("option").Select(o => o.Text)));
+        Check(dom.Find("option").Select(o => o.Text).SequenceEqual(["Choose a sample…", "GoF design patterns", "The Lord of the Rings", "Danske dagsommerfugle", "Danske træer og buske", "Æ synnejysk sproch", "Nordisk mytologi", "Harry Potter", "Disneyfilm fra de sidste 20 år", "Europe 2026"]), "sample list from samples.json: " + string.Join("|", dom.Find("option").Select(o => o.Text)));
         await PickSample(r, id, "GoF design patterns");
         dom = r.Dom(id);
         Check(state.Set?.Title == "GoF Design Patterns", "sample button loads the set: " + string.Join(";", r.Dom(id).Find("li").Select(x => x.Text)));
